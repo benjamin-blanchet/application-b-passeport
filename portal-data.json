@@ -1,0 +1,1194 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-07T13:04:43.692Z",
+  "identity": {
+    "name": "Application B",
+    "description": "Application B (application fictive) est un portail de suivi des commandes fournisseurs : état des commandes, dates de livraison promises, réceptions et retards.",
+    "eyebrow": "Portail applicatif",
+    "repository_url": "https://github.com/benjamin-blanchet/application-b",
+    "ref": "main"
+  },
+  "systems": [
+    {
+      "id": "application-a",
+      "name": "Application A",
+      "description": "Référentiel fournisseurs (application fictive).",
+      "evidence": "README.md",
+      "repository_url": null,
+      "observed_on": null,
+      "interfaces": [
+        {
+          "id": "fournisseurs-depuis-application-a",
+          "direction": "inbound",
+          "protocol": "rest",
+          "channel": "PUT /api/v1/suppliers/{supplierId}",
+          "from": [
+            "application-a"
+          ],
+          "to": [],
+          "confidence": "confirmed",
+          "source": "code",
+          "evidence": [
+            {
+              "path": "src/suppliers.js",
+              "url": "https://github.com/benjamin-blanchet/application-b/blob/main/src/suppliers.js"
+            },
+            {
+              "path": "src/server.js",
+              "url": "https://github.com/benjamin-blanchet/application-b/blob/main/src/server.js"
+            }
+          ],
+          "registry": "doc/architecture/boundary.yaml"
+        }
+      ]
+    },
+    {
+      "id": "application-c",
+      "name": "Application C",
+      "description": "Facturation (application fictive).",
+      "evidence": "README.md",
+      "repository_url": null,
+      "observed_on": null,
+      "interfaces": [
+        {
+          "id": "demande-facturation-vers-application-c",
+          "direction": "outbound",
+          "protocol": "rest",
+          "channel": "POST /api/v1/invoice-requests",
+          "from": [],
+          "to": [
+            "application-c"
+          ],
+          "confidence": "confirmed",
+          "source": "code",
+          "evidence": [
+            {
+              "path": "src/billing-client.js",
+              "url": "https://github.com/benjamin-blanchet/application-b/blob/main/src/billing-client.js"
+            },
+            {
+              "path": "src/server.js",
+              "url": "https://github.com/benjamin-blanchet/application-b/blob/main/src/server.js"
+            }
+          ],
+          "registry": "doc/architecture/boundary.yaml"
+        }
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "fournisseurs-depuis-application-a",
+      "direction": "inbound",
+      "protocol": "rest",
+      "channel": "PUT /api/v1/suppliers/{supplierId}",
+      "from": [
+        "application-a"
+      ],
+      "to": [],
+      "confidence": "confirmed",
+      "source": "code",
+      "evidence": [
+        {
+          "path": "src/suppliers.js",
+          "url": "https://github.com/benjamin-blanchet/application-b/blob/main/src/suppliers.js"
+        },
+        {
+          "path": "src/server.js",
+          "url": "https://github.com/benjamin-blanchet/application-b/blob/main/src/server.js"
+        }
+      ],
+      "registry": "doc/architecture/boundary.yaml"
+    },
+    {
+      "id": "demande-facturation-vers-application-c",
+      "direction": "outbound",
+      "protocol": "rest",
+      "channel": "POST /api/v1/invoice-requests",
+      "from": [],
+      "to": [
+        "application-c"
+      ],
+      "confidence": "confirmed",
+      "source": "code",
+      "evidence": [
+        {
+          "path": "src/billing-client.js",
+          "url": "https://github.com/benjamin-blanchet/application-b/blob/main/src/billing-client.js"
+        },
+        {
+          "path": "src/server.js",
+          "url": "https://github.com/benjamin-blanchet/application-b/blob/main/src/server.js"
+        }
+      ],
+      "registry": "doc/architecture/boundary.yaml"
+    }
+  ],
+  "features": [
+    {
+      "path": "doc/project/features/demande-facturation/README.md",
+      "title": "Demande de facturation",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/demande-facturation/README.md",
+      "description": "Demander à Application C (facturation) la mise en facturation d'une commande entièrement reçue, avec relance automatique.",
+      "id": "demande-facturation",
+      "domain": "Échanges avec les applications voisines"
+    },
+    {
+      "path": "doc/project/features/reception-livraisons/README.md",
+      "title": "Réception des livraisons",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/reception-livraisons/README.md",
+      "description": "Enregistrer les réceptions partielles ou complètes d'une commande et clôturer la commande une fois tout reçu.",
+      "id": "reception-livraisons",
+      "domain": "Commandes et réceptions"
+    },
+    {
+      "path": "doc/project/features/suivi-commandes/README.md",
+      "title": "Suivi des commandes fournisseurs",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/suivi-commandes/README.md",
+      "description": "Créer une commande fournisseur, la consulter, filtrer par fournisseur et repérer les commandes en retard.",
+      "id": "suivi-commandes",
+      "domain": "Commandes et réceptions"
+    },
+    {
+      "path": "doc/project/features/synchronisation-fournisseurs/README.md",
+      "title": "Synchronisation des fournisseurs",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/synchronisation-fournisseurs/README.md",
+      "description": "Tenir à jour la copie locale des fournisseurs poussée par Application A (référentiel fournisseurs).",
+      "id": "synchronisation-fournisseurs",
+      "domain": "Échanges avec les applications voisines"
+    }
+  ],
+  "documents": [
+    {
+      "path": "doc/project/features/demande-facturation/README.md",
+      "title": "Demande de facturation",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/demande-facturation/README.md",
+      "description": "Demander à Application C (facturation) la mise en facturation d'une commande entièrement reçue, avec relance automatique."
+    },
+    {
+      "path": "doc/project/features/README.md",
+      "title": "Catalogue des fonctionnalités",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/README.md",
+      "description": "Les quatre dossiers de fonctionnalités de l'application, à l'état d'ébauche."
+    },
+    {
+      "path": "doc/project/features/reception-livraisons/README.md",
+      "title": "Réception des livraisons",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/reception-livraisons/README.md",
+      "description": "Enregistrer les réceptions partielles ou complètes d'une commande et clôturer la commande une fois tout reçu."
+    },
+    {
+      "path": "doc/project/features/suivi-commandes/README.md",
+      "title": "Suivi des commandes fournisseurs",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/suivi-commandes/README.md",
+      "description": "Créer une commande fournisseur, la consulter, filtrer par fournisseur et repérer les commandes en retard."
+    },
+    {
+      "path": "doc/project/features/synchronisation-fournisseurs/README.md",
+      "title": "Synchronisation des fournisseurs",
+      "date": "2026-11-26",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/synchronisation-fournisseurs/README.md",
+      "description": "Tenir à jour la copie locale des fournisseurs poussée par Application A (référentiel fournisseurs)."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "title": "Journal des versions — Application B",
+      "date": "2026-11-24",
+      "url": "https://github.com/benjamin-blanchet/application-b/blob/main/CHANGELOG.md",
+      "description": null
+    }
+  ],
+  "service": {
+    "present": true,
+    "on": "2026-12-07",
+    "conformity": "conforme",
+    "conformity_label": "Conforme",
+    "required": {
+      "level": 2,
+      "rule": 2,
+      "provisional": false,
+      "waiver": null
+    },
+    "reached": 2,
+    "target": 3,
+    "level_names": {
+      "1": "visible",
+      "2": "exploitable",
+      "3": "augmenté"
+    },
+    "missing": [
+      {
+        "level": 3,
+        "id": "capabilities",
+        "label": "Fonctionnel",
+        "ok": false,
+        "gaps": [
+          "Déclarer les capacités de l’application dans la fiche (entrées, sorties, conditions).",
+          "Faire relire par l’Équipe B les dossiers de fonctionnalités, encore à l’état d’ébauche."
+        ]
+      },
+      {
+        "level": 3,
+        "id": "architecture",
+        "label": "Architecture technique",
+        "ok": false,
+        "gaps": [
+          "Décrire les composants, le stockage et le déploiement sur les hôtes.",
+          "Ajouter un schéma d’architecture relu par l’Équipe B."
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "level": 1,
+        "id": "service",
+        "label": "Fiche de service : équipe, contact, astreinte et criticité",
+        "ok": true,
+        "gaps": []
+      },
+      {
+        "level": 1,
+        "id": "identity",
+        "label": "Présentation de l’application",
+        "ok": true,
+        "gaps": []
+      },
+      {
+        "level": 1,
+        "id": "interfaces",
+        "label": "Interfaces",
+        "ok": true,
+        "gaps": []
+      },
+      {
+        "level": 2,
+        "id": "operations",
+        "label": "Exploitation : runbooks et modes dégradés",
+        "ok": true,
+        "gaps": []
+      },
+      {
+        "level": 2,
+        "id": "delivery",
+        "label": "Environnements et versions livrées",
+        "ok": true,
+        "gaps": []
+      },
+      {
+        "level": 2,
+        "id": "incidents",
+        "label": "Historique d’incidents",
+        "ok": true,
+        "pending": true,
+        "gaps": [
+          "Viendra du serveur d’incidentologie, pas encore disponible : ne bloque pas le niveau 2"
+        ]
+      },
+      {
+        "level": 3,
+        "id": "capabilities",
+        "label": "Fonctionnel",
+        "ok": false,
+        "gaps": [
+          "Déclarer les capacités de l’application dans la fiche (entrées, sorties, conditions).",
+          "Faire relire par l’Équipe B les dossiers de fonctionnalités, encore à l’état d’ébauche."
+        ]
+      },
+      {
+        "level": 3,
+        "id": "architecture",
+        "label": "Architecture technique",
+        "ok": false,
+        "gaps": [
+          "Décrire les composants, le stockage et le déploiement sur les hôtes.",
+          "Ajouter un schéma d’architecture relu par l’Équipe B."
+        ]
+      },
+      {
+        "level": 3,
+        "id": "decisions",
+        "label": "Décisions",
+        "ok": true,
+        "pending": true,
+        "gaps": [
+          "Emplacement des décisions à définir : ne bloque pas le niveau 3"
+        ]
+      }
+    ],
+    "declared": {
+      "application_id": "application-b",
+      "it_id": "APP-0000",
+      "scope": "applicatif",
+      "owner": {
+        "team": "Équipe B",
+        "contact": "canal de l'équipe B"
+      },
+      "on_call": "Rotation de l'équipe B",
+      "criticality": "forte",
+      "strong_evolution": false,
+      "mcp_server": null,
+      "default_classification": "interne",
+      "contract_version": "0.1"
+    },
+    "review": {
+      "last": "2026-12-07",
+      "overdue": false,
+      "max_days": 92
+    },
+    "waivers": [],
+    "custom_targets": []
+  },
+  "indicators": {
+    "conformity": {
+      "status": "conforme",
+      "required": 2,
+      "reached": 2
+    },
+    "freshness": {
+      "documents": 6,
+      "dated": 6,
+      "older_than_max": 0,
+      "max_days": 183
+    },
+    "traceability": {
+      "claims": 8,
+      "sourced": 8,
+      "target": 0.95
+    },
+    "forbidden_data": {
+      "scanned": 174,
+      "detections": 0
+    }
+  },
+  "restricted_hidden": 0,
+  "skeleton_hidden": 35,
+  "support": {
+    "issues_url": "https://github.com/benjamin-blanchet/application-b/issues",
+    "new_issue_url": "https://github.com/benjamin-blanchet/application-b/issues/new"
+  },
+  "application_card": {
+    "data": {
+      "schema_version": 1,
+      "application": {
+        "id": "application-b",
+        "name": "Application B",
+        "aliases": [
+          "APP-0000"
+        ],
+        "repository_url": null,
+        "ref": null
+      },
+      "snapshot": {
+        "label": "Dépôt d’essai fictif, révision lue le 7 décembre 2026",
+        "sha256": null,
+        "revision": "5d87d675b6119d90e6a7ef6554bd9a45dd2f4d07",
+        "note": "Application fictive de démonstration : aucune entreprise, aucun environnement réel. Les sources sont les fichiers du dépôt d’essai à la révision indiquée ; le dépôt n’a pas de remote Git."
+      },
+      "sections": {
+        "identity": {
+          "status": "documented",
+          "summary": "Application B (application fictive) est un portail de suivi des commandes fournisseurs : état des commandes, dates de livraison promises, réceptions et retards.",
+          "source_ids": [
+            "readme",
+            "package-json"
+          ],
+          "links": [
+            {
+              "label": "README du dépôt",
+              "path": "README.md"
+            }
+          ],
+          "gaps": []
+        },
+        "purpose": {
+          "status": "documented",
+          "summary": "Savoir à tout moment où en est une commande fournisseur, repérer les retards avant qu’ils ne bloquent un chantier et déclencher la facturation sans ressaisie une fois la marchandise reçue.",
+          "source_ids": [
+            "readme"
+          ],
+          "links": [
+            {
+              "label": "README du dépôt",
+              "path": "README.md"
+            }
+          ],
+          "gaps": []
+        },
+        "capabilities": {
+          "status": "unknown",
+          "summary": "Le fonctionnel n’est pas encore décrit dans la fiche : aucune capacité n’y est déclarée.",
+          "source_ids": [],
+          "links": [],
+          "gaps": [
+            "Déclarer les capacités de l’application dans la fiche (entrées, sorties, conditions).",
+            "Faire relire par l’Équipe B les dossiers de fonctionnalités, encore à l’état d’ébauche."
+          ]
+        },
+        "data": {
+          "status": "partial",
+          "summary": "Application B détient les commandes fournisseurs, leurs lignes et les réceptions. Les fournisseurs sont une copie en lecture du référentiel d’Application A ; les factures restent dans Application C.",
+          "source_ids": [
+            "readme"
+          ],
+          "links": [
+            {
+              "label": "README du dépôt",
+              "path": "README.md"
+            }
+          ],
+          "gaps": [
+            "Modèle de données et durées de conservation non documentés."
+          ]
+        },
+        "interactions": {
+          "status": "documented",
+          "summary": "Une interface entrante : Application A (référentiel fournisseurs) pousse chaque fournisseur par PUT /api/v1/suppliers/{supplierId}. Une interface sortante : demande de facturation à Application C par POST /api/v1/invoice-requests, avec file de relance.",
+          "source_ids": [
+            "readme",
+            "code-serveur",
+            "code-fournisseurs",
+            "code-facturation"
+          ],
+          "links": [
+            {
+              "label": "Registre des interfaces",
+              "path": "doc/architecture/boundary.yaml"
+            }
+          ],
+          "gaps": []
+        },
+        "architecture": {
+          "status": "unknown",
+          "summary": "L’architecture technique n’est pas encore décrite dans le corpus.",
+          "source_ids": [],
+          "links": [],
+          "gaps": [
+            "Décrire les composants, le stockage et le déploiement sur les hôtes.",
+            "Ajouter un schéma d’architecture relu par l’Équipe B."
+          ]
+        },
+        "operations": {
+          "status": "documented",
+          "summary": "Le runbook décrit la vérification de santé (/health), le démarrage et l’arrêt, la livraison, le retour à la version précédente et les incidents fréquents. Une note décrit les modes dégradés quand Application A, Application C ou la base est indisponible.",
+          "source_ids": [
+            "runbook",
+            "modes-degrades",
+            "integration-continue"
+          ],
+          "links": [
+            {
+              "label": "Runbook",
+              "path": "docs/RUNBOOK.md"
+            },
+            {
+              "label": "Modes dégradés",
+              "path": "docs/MODES-DEGRADES.md"
+            }
+          ],
+          "gaps": []
+        },
+        "ownership": {
+          "status": "documented",
+          "summary": "Application maintenue par l’Équipe B. Contact : canal de l’équipe B. Astreinte : rotation de l’équipe B. Les engagements déclarés sont dans la fiche de service.",
+          "source_ids": [
+            "readme"
+          ],
+          "links": [
+            {
+              "label": "Fiche de service",
+              "path": "doc/service.json"
+            }
+          ],
+          "gaps": []
+        },
+        "contribution": {
+          "status": "documented",
+          "summary": "Toute modification passe par une demande de fusion relue par l’Équipe B ; l’intégration continue exécute les tests ; chaque livraison complète le journal des versions.",
+          "source_ids": [
+            "readme",
+            "integration-continue"
+          ],
+          "links": [],
+          "gaps": []
+        },
+        "trust": {
+          "status": "partial",
+          "summary": "Les affirmations reposent sur le code et les documents du dépôt à la révision lue. Les dates de déploiement sont celles que l’équipe déclare dans le journal des versions.",
+          "source_ids": [
+            "readme",
+            "journal-versions"
+          ],
+          "links": [],
+          "gaps": [
+            "Aucune observation indépendante des environnements.",
+            "Application fictive : aucune donnée de production."
+          ]
+        }
+      },
+      "capabilities": [],
+      "sources": [
+        {
+          "id": "readme",
+          "path": "README.md",
+          "sha256": "3cf21d5e40c0aa65cb04e1f5b2e34fed7eaf439340f49fa99cf9dc8a3428958a",
+          "scope": "intent",
+          "dated_on": "2026-12-07",
+          "environment": null
+        },
+        {
+          "id": "package-json",
+          "path": "package.json",
+          "sha256": "d6833319338e23be0c886325d337041b2209ad95efd6399a1ae9ed473d4f53f7",
+          "scope": "implementation",
+          "dated_on": "2026-12-07",
+          "environment": null
+        },
+        {
+          "id": "journal-versions",
+          "path": "CHANGELOG.md",
+          "sha256": "5e6a02e1c65a45e797006d5fb68dbc66adeb0d111ea146f9307ba980cbf794de",
+          "scope": "history",
+          "dated_on": "2026-11-24",
+          "environment": null
+        },
+        {
+          "id": "integration-continue",
+          "path": ".github/workflows/ci.yml",
+          "sha256": "897927bdec520181dd7109cd7d1cfcaf259a31943fe116ebf198f06dcad7110e",
+          "scope": "implementation",
+          "dated_on": "2026-12-07",
+          "environment": null
+        },
+        {
+          "id": "code-serveur",
+          "path": "src/server.js",
+          "sha256": "a088aa0f90818f79267e2a4e7dbc0e07e8686fd3bda2e3b7e09244336fb2924f",
+          "scope": "implementation",
+          "dated_on": "2026-12-07",
+          "environment": null
+        },
+        {
+          "id": "code-fournisseurs",
+          "path": "src/suppliers.js",
+          "sha256": "1b61bf569c25839a2779bbb53e8bdc01b2c5f1cf5be4ecc2f8c52984879d9efd",
+          "scope": "implementation",
+          "dated_on": "2026-12-07",
+          "environment": null
+        },
+        {
+          "id": "code-facturation",
+          "path": "src/billing-client.js",
+          "sha256": "13e8d78328f2e183c4ca9aa628e0003b3e4eeeb22959bd9ed95cfffcd000afff",
+          "scope": "implementation",
+          "dated_on": "2026-12-07",
+          "environment": null
+        },
+        {
+          "id": "runbook",
+          "path": "docs/RUNBOOK.md",
+          "sha256": "aeb4b8fed756090c4c838227a8eeed69144cf089e6b320f6c2c974dba4b6a470",
+          "scope": "intent",
+          "dated_on": "2026-11-26",
+          "environment": null
+        },
+        {
+          "id": "modes-degrades",
+          "path": "docs/MODES-DEGRADES.md",
+          "sha256": "e0174f342af27134dadf03334d422a82d521605a9be3b4c5f257d17554f1c408",
+          "scope": "intent",
+          "dated_on": "2026-11-26",
+          "environment": null
+        }
+      ]
+    },
+    "section_labels": {
+      "identity": "Présentation",
+      "purpose": "Finalité métier",
+      "capabilities": "Fonctionnalités",
+      "data": "Données",
+      "interactions": "Interfaces",
+      "architecture": "Architecture",
+      "operations": "Exploitation",
+      "ownership": "Responsabilités",
+      "contribution": "Contribution",
+      "trust": "Fiabilité des informations"
+    },
+    "status_labels": {
+      "documented": "Documenté",
+      "partial": "Partiel",
+      "unknown": "Inconnu",
+      "not_applicable": "Non applicable",
+      "inaccessible": "Inaccessible"
+    }
+  },
+  "application_state": {
+    "schema_version": 1,
+    "application_id": "application-b",
+    "repository": {
+      "version": "2.4.0",
+      "revision": "5d87d675b6119d90e6a7ef6554bd9a45dd2f4d07",
+      "evidence": "package.json"
+    },
+    "environments": [
+      {
+        "id": "recette",
+        "name": "Recette",
+        "url": "https://commandes-recette.example.invalid/",
+        "observed_on": "2026-11-26",
+        "evidence": "docs/RUNBOOK.md"
+      },
+      {
+        "id": "production",
+        "name": "Production",
+        "url": "https://commandes.example.invalid/",
+        "observed_on": "2026-11-26",
+        "evidence": "docs/RUNBOOK.md"
+      }
+    ],
+    "components": [
+      {
+        "id": "api",
+        "name": "API et portail de suivi",
+        "kind": "Service web",
+        "description": "Sert le suivi des commandes, les réceptions et l’entrée des fournisseurs.",
+        "evidence": "src/server.js"
+      },
+      {
+        "id": "relance-facturation",
+        "name": "File de relance des demandes de facturation",
+        "kind": "Traitement périodique",
+        "description": "Relance toutes les cinq minutes les demandes de facturation refusées ou sans réponse d’Application C.",
+        "evidence": "src/billing-client.js"
+      }
+    ],
+    "hosts": [
+      {
+        "name": "app-b-rec-01.example.invalid",
+        "environment": "recette",
+        "role": "Serveur applicatif",
+        "components": [
+          "api",
+          "relance-facturation"
+        ],
+        "observed_on": "2026-11-26",
+        "evidence": "docs/RUNBOOK.md"
+      },
+      {
+        "name": "app-b-prd-01.example.invalid",
+        "environment": "production",
+        "role": "Serveur applicatif",
+        "components": [
+          "api",
+          "relance-facturation"
+        ],
+        "observed_on": "2026-11-26",
+        "evidence": "docs/RUNBOOK.md"
+      },
+      {
+        "name": "app-b-prd-02.example.invalid",
+        "environment": "production",
+        "role": "Serveur applicatif",
+        "components": [
+          "api",
+          "relance-facturation"
+        ],
+        "observed_on": "2026-11-26",
+        "evidence": "docs/RUNBOOK.md"
+      }
+    ],
+    "technologies": [
+      {
+        "id": "nodejs",
+        "name": "Node.js",
+        "version": "22",
+        "layer": "Exécution du service",
+        "scope": "repository",
+        "components": [
+          "api",
+          "relance-facturation"
+        ],
+        "observed_on": null,
+        "evidence": "package.json"
+      },
+      {
+        "id": "postgresql",
+        "name": "PostgreSQL",
+        "version": "16",
+        "layer": "Base de données (recette et production)",
+        "scope": "documented",
+        "components": [
+          "api"
+        ],
+        "observed_on": null,
+        "evidence": "README.md"
+      }
+    ],
+    "version_observations": [
+      {
+        "id": "releve-recette-2026-11-25",
+        "environment": "recette",
+        "component": "api",
+        "version": "2.4.0",
+        "observed_on": "2026-11-25",
+        "note": "Version renvoyée par GET /health, relevée par l’Équipe B dans le runbook.",
+        "evidence": "docs/RUNBOOK.md"
+      },
+      {
+        "id": "releve-production-2026-12-02",
+        "environment": "production",
+        "component": "api",
+        "version": "2.4.0",
+        "observed_on": "2026-12-02",
+        "note": "Version renvoyée par GET /health, relevée par l’Équipe B dans le runbook.",
+        "evidence": "docs/RUNBOOK.md"
+      }
+    ],
+    "releases": [
+      {
+        "id": "version-2-4-0",
+        "version": "2.4.0",
+        "title": "Relance des demandes de facturation et alerte sur les retards",
+        "kind": "release",
+        "status": "documented",
+        "documented_on": "2026-11-24",
+        "summary": "Les demandes de facturation refusées ou sans réponse sont relancées automatiquement ; les commandes en retard sont signalées.",
+        "tag": null,
+        "changes": [
+          {
+            "kind": "evolution",
+            "title": "Mise en file et relance toutes les cinq minutes des demandes de facturation refusées ou sans réponse",
+            "ticket": "CMD-142",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "evolution",
+            "title": "Signalement « en retard » deux jours ouvrés après la date promise",
+            "ticket": "CMD-138",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "fix",
+            "title": "Une réception partielle ne clôture plus la commande",
+            "ticket": "CMD-151",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "technical",
+            "title": "Passage à Node.js 22",
+            "ticket": null,
+            "evidence": "CHANGELOG.md"
+          }
+        ],
+        "environments": [
+          {
+            "environment": "recette",
+            "status": "observed",
+            "planned_on": null,
+            "observed_on": "2026-11-25",
+            "note": "Déploiement déclaré le 2026-11-24 dans le journal des versions ; version 2.4.0 relevée sur /health le 2026-11-25 (relevé du runbook).",
+            "evidence": "docs/RUNBOOK.md"
+          },
+          {
+            "environment": "production",
+            "status": "observed",
+            "planned_on": null,
+            "observed_on": "2026-12-02",
+            "note": "Déploiement déclaré le 2026-12-01 dans le journal des versions ; version 2.4.0 relevée sur /health le 2026-12-02 (relevé du runbook).",
+            "evidence": "docs/RUNBOOK.md"
+          }
+        ],
+        "impacts": [
+          "Vérifier que la file de relance est vide après la mise en production (GET /health, champ billingQueue)."
+        ],
+        "evidence": "CHANGELOG.md"
+      },
+      {
+        "id": "version-2-3-0",
+        "version": "2.3.0",
+        "title": "Prise en compte des fournisseurs suspendus",
+        "kind": "release",
+        "status": "documented",
+        "documented_on": "2026-10-13",
+        "summary": "Un fournisseur suspendu dans Application A bloque les nouvelles commandes ; la liste des commandes se filtre par fournisseur.",
+        "tag": null,
+        "changes": [
+          {
+            "kind": "evolution",
+            "title": "Un fournisseur passé à « suspendu » dans Application A bloque la création de nouvelles commandes",
+            "ticket": "CMD-120",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "evolution",
+            "title": "Filtre de la liste des commandes par fournisseur",
+            "ticket": "CMD-117",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "fix",
+            "title": "La date promise est reprise lors de la modification d’une ligne",
+            "ticket": "CMD-125",
+            "evidence": "CHANGELOG.md"
+          }
+        ],
+        "environments": [
+          {
+            "environment": "recette",
+            "status": "declared",
+            "planned_on": null,
+            "observed_on": null,
+            "note": "Déploiement déclaré le 2026-10-13 par l’Équipe B dans le journal des versions.",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "environment": "production",
+            "status": "declared",
+            "planned_on": null,
+            "observed_on": null,
+            "note": "Déploiement déclaré le 2026-10-20 par l’Équipe B dans le journal des versions.",
+            "evidence": "CHANGELOG.md"
+          }
+        ],
+        "impacts": [
+          "Aucune action d’exploitation particulière."
+        ],
+        "evidence": "CHANGELOG.md"
+      }
+    ],
+    "links": [],
+    "notes": [
+      {
+        "title": "Jeu de démonstration",
+        "detail": "Application fictive : les hôtes sont en example.invalid et ne désignent aucune infrastructure. Les dates de déploiement sont déclarées dans le journal des versions, sans observation indépendante",
+        "evidence": "README.md"
+      },
+      {
+        "title": "Aucun tag de livraison",
+        "detail": "Le dépôt d’essai ne porte pas de tag Git pour les versions 2.3.0 et 2.4.0",
+        "evidence": "CHANGELOG.md"
+      }
+    ],
+    "sources": [
+      {
+        "path": "package.json",
+        "sha256": "d6833319338e23be0c886325d337041b2209ad95efd6399a1ae9ed473d4f53f7"
+      },
+      {
+        "path": "README.md",
+        "sha256": "3cf21d5e40c0aa65cb04e1f5b2e34fed7eaf439340f49fa99cf9dc8a3428958a"
+      },
+      {
+        "path": "CHANGELOG.md",
+        "sha256": "5e6a02e1c65a45e797006d5fb68dbc66adeb0d111ea146f9307ba980cbf794de"
+      },
+      {
+        "path": "src/server.js",
+        "sha256": "a088aa0f90818f79267e2a4e7dbc0e07e8686fd3bda2e3b7e09244336fb2924f"
+      },
+      {
+        "path": "src/billing-client.js",
+        "sha256": "13e8d78328f2e183c4ca9aa628e0003b3e4eeeb22959bd9ed95cfffcd000afff"
+      },
+      {
+        "path": "config/environments.json",
+        "sha256": "c81f44174bd212d1066423341fd7a538a43bc6a3ec23a9ec1ffa54513530139e"
+      },
+      {
+        "path": "docs/RUNBOOK.md",
+        "sha256": "aeb4b8fed756090c4c838227a8eeed69144cf089e6b320f6c2c974dba4b6a470"
+      }
+    ]
+  },
+  "versions": [
+    {
+      "version": "2.4.0",
+      "specifications": [],
+      "deployments": [],
+      "release": {
+        "id": "version-2-4-0",
+        "version": "2.4.0",
+        "title": "Relance des demandes de facturation et alerte sur les retards",
+        "kind": "release",
+        "status": "documented",
+        "documented_on": "2026-11-24",
+        "summary": "Les demandes de facturation refusées ou sans réponse sont relancées automatiquement ; les commandes en retard sont signalées.",
+        "tag": null,
+        "changes": [
+          {
+            "kind": "evolution",
+            "title": "Mise en file et relance toutes les cinq minutes des demandes de facturation refusées ou sans réponse",
+            "ticket": "CMD-142",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "evolution",
+            "title": "Signalement « en retard » deux jours ouvrés après la date promise",
+            "ticket": "CMD-138",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "fix",
+            "title": "Une réception partielle ne clôture plus la commande",
+            "ticket": "CMD-151",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "technical",
+            "title": "Passage à Node.js 22",
+            "ticket": null,
+            "evidence": "CHANGELOG.md"
+          }
+        ],
+        "environments": [
+          {
+            "environment": "recette",
+            "status": "observed",
+            "planned_on": null,
+            "observed_on": "2026-11-25",
+            "note": "Déploiement déclaré le 2026-11-24 dans le journal des versions ; version 2.4.0 relevée sur /health le 2026-11-25 (relevé du runbook).",
+            "evidence": "docs/RUNBOOK.md"
+          },
+          {
+            "environment": "production",
+            "status": "observed",
+            "planned_on": null,
+            "observed_on": "2026-12-02",
+            "note": "Déploiement déclaré le 2026-12-01 dans le journal des versions ; version 2.4.0 relevée sur /health le 2026-12-02 (relevé du runbook).",
+            "evidence": "docs/RUNBOOK.md"
+          }
+        ],
+        "impacts": [
+          "Vérifier que la file de relance est vide après la mise en production (GET /health, champ billingQueue)."
+        ],
+        "evidence": "CHANGELOG.md"
+      }
+    },
+    {
+      "version": "2.3.0",
+      "specifications": [],
+      "deployments": [],
+      "release": {
+        "id": "version-2-3-0",
+        "version": "2.3.0",
+        "title": "Prise en compte des fournisseurs suspendus",
+        "kind": "release",
+        "status": "documented",
+        "documented_on": "2026-10-13",
+        "summary": "Un fournisseur suspendu dans Application A bloque les nouvelles commandes ; la liste des commandes se filtre par fournisseur.",
+        "tag": null,
+        "changes": [
+          {
+            "kind": "evolution",
+            "title": "Un fournisseur passé à « suspendu » dans Application A bloque la création de nouvelles commandes",
+            "ticket": "CMD-120",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "evolution",
+            "title": "Filtre de la liste des commandes par fournisseur",
+            "ticket": "CMD-117",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "kind": "fix",
+            "title": "La date promise est reprise lors de la modification d’une ligne",
+            "ticket": "CMD-125",
+            "evidence": "CHANGELOG.md"
+          }
+        ],
+        "environments": [
+          {
+            "environment": "recette",
+            "status": "declared",
+            "planned_on": null,
+            "observed_on": null,
+            "note": "Déploiement déclaré le 2026-10-13 par l’Équipe B dans le journal des versions.",
+            "evidence": "CHANGELOG.md"
+          },
+          {
+            "environment": "production",
+            "status": "declared",
+            "planned_on": null,
+            "observed_on": null,
+            "note": "Déploiement déclaré le 2026-10-20 par l’Équipe B dans le journal des versions.",
+            "evidence": "CHANGELOG.md"
+          }
+        ],
+        "impacts": [
+          "Aucune action d’exploitation particulière."
+        ],
+        "evidence": "CHANGELOG.md"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "id": "recette",
+      "name": "Recette",
+      "url": "https://commandes-recette.example.invalid/",
+      "observed_on": "2026-11-26",
+      "evidence": "docs/RUNBOOK.md"
+    },
+    {
+      "id": "production",
+      "name": "Production",
+      "url": "https://commandes.example.invalid/",
+      "observed_on": "2026-11-26",
+      "evidence": "docs/RUNBOOK.md"
+    }
+  ],
+  "hosts": [
+    {
+      "name": "app-b-rec-01.example.invalid",
+      "environment": "recette",
+      "role": "Serveur applicatif",
+      "components": [
+        "api",
+        "relance-facturation"
+      ],
+      "observed_on": "2026-11-26",
+      "evidence": "docs/RUNBOOK.md"
+    },
+    {
+      "name": "app-b-prd-01.example.invalid",
+      "environment": "production",
+      "role": "Serveur applicatif",
+      "components": [
+        "api",
+        "relance-facturation"
+      ],
+      "observed_on": "2026-11-26",
+      "evidence": "docs/RUNBOOK.md"
+    },
+    {
+      "name": "app-b-prd-02.example.invalid",
+      "environment": "production",
+      "role": "Serveur applicatif",
+      "components": [
+        "api",
+        "relance-facturation"
+      ],
+      "observed_on": "2026-11-26",
+      "evidence": "docs/RUNBOOK.md"
+    }
+  ],
+  "components": [
+    {
+      "id": "api",
+      "name": "API et portail de suivi",
+      "kind": "Service web",
+      "description": "Sert le suivi des commandes, les réceptions et l’entrée des fournisseurs.",
+      "evidence": "src/server.js"
+    },
+    {
+      "id": "relance-facturation",
+      "name": "File de relance des demandes de facturation",
+      "kind": "Traitement périodique",
+      "description": "Relance toutes les cinq minutes les demandes de facturation refusées ou sans réponse d’Application C.",
+      "evidence": "src/billing-client.js"
+    }
+  ],
+  "monitoring": null,
+  "links": [],
+  "deployments": [],
+  "delivery_note": "Les versions documentées ne constituent pas une preuve de déploiement.",
+  "warnings": [],
+  "provenance": [
+    {
+      "path": "doc/_meta/application-portal.json",
+      "sha256": "80f5947c75e5142e791fd130ea9cc58da5679a5b7797d859a7117e0c13536d5d"
+    },
+    {
+      "path": "doc/architecture/boundary.yaml",
+      "sha256": "ce6062d092116932819834189883f3cff4bde992840d17e3cbc0e39db8064f53"
+    },
+    {
+      "path": "doc/_meta/app-profile.yaml",
+      "sha256": "4ba142a6a09e03449cc7dcaff31f13024c7d47f904538b5dc324895f12a0339d"
+    },
+    {
+      "path": "doc/application-state.json",
+      "sha256": "78d26f934866aedede0364667c57a9b4de9ee4fb1ab5040c5991434db1d4b03f"
+    },
+    {
+      "path": "package.json",
+      "sha256": "d6833319338e23be0c886325d337041b2209ad95efd6399a1ae9ed473d4f53f7"
+    },
+    {
+      "path": "README.md",
+      "sha256": "3cf21d5e40c0aa65cb04e1f5b2e34fed7eaf439340f49fa99cf9dc8a3428958a"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "5e6a02e1c65a45e797006d5fb68dbc66adeb0d111ea146f9307ba980cbf794de"
+    },
+    {
+      "path": "src/server.js",
+      "sha256": "a088aa0f90818f79267e2a4e7dbc0e07e8686fd3bda2e3b7e09244336fb2924f"
+    },
+    {
+      "path": "src/billing-client.js",
+      "sha256": "13e8d78328f2e183c4ca9aa628e0003b3e4eeeb22959bd9ed95cfffcd000afff"
+    },
+    {
+      "path": "config/environments.json",
+      "sha256": "c81f44174bd212d1066423341fd7a538a43bc6a3ec23a9ec1ffa54513530139e"
+    },
+    {
+      "path": "docs/RUNBOOK.md",
+      "sha256": "aeb4b8fed756090c4c838227a8eeed69144cf089e6b320f6c2c974dba4b6a470"
+    },
+    {
+      "path": "doc/application.json",
+      "sha256": "7f8072189812b8d55edfe7269f6c5e1dbe0646dc055d2e4561f01831737bad7f"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "897927bdec520181dd7109cd7d1cfcaf259a31943fe116ebf198f06dcad7110e"
+    },
+    {
+      "path": "src/suppliers.js",
+      "sha256": "1b61bf569c25839a2779bbb53e8bdc01b2c5f1cf5be4ecc2f8c52984879d9efd"
+    },
+    {
+      "path": "docs/MODES-DEGRADES.md",
+      "sha256": "e0174f342af27134dadf03334d422a82d521605a9be3b4c5f257d17554f1c408"
+    },
+    {
+      "path": "doc/service.json",
+      "sha256": "162d28cf0983fb52a5477749dd193667fb243ded5b67feb2563819c86d2dd46c"
+    },
+    {
+      "path": "doc/project/features/demande-facturation/README.md",
+      "sha256": "cd2466917bb6d0b928a48d12cbc1cf0942cfe52f45aed87e6bd27e906a9c6054"
+    },
+    {
+      "path": "doc/project/features/README.md",
+      "sha256": "e0c7ae40431e37311dfdb4466453ef276b081392781e930c8d61fbe4e9ba9f32"
+    },
+    {
+      "path": "doc/project/features/reception-livraisons/README.md",
+      "sha256": "1afdbfc59bf491df4453deaad3d1da9293bcf40373d520f265a748116d38d1d6"
+    },
+    {
+      "path": "doc/project/features/suivi-commandes/README.md",
+      "sha256": "d25cc41798da19f6d7957ecea50b008b749199ecc321f295ac69f8eabc8d992d"
+    },
+    {
+      "path": "doc/project/features/synchronisation-fournisseurs/README.md",
+      "sha256": "56be860a71ce44e8bdca5bb6671c745aca398accb314744e37e498f3088d24be"
+    },
+    {
+      "path": "doc/_meta/ecosystem-map.yaml",
+      "sha256": "90709523627e0a851a41949552640fdb7197134eca78f17613fe411222582bf9"
+    }
+  ]
+}

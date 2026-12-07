@@ -1,0 +1,648 @@
+<!doctype html>
+<!-- application-portal:v1 -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>Application B · Portail applicatif</title><style>/* Brainstorm portal palette and responsive application facade; embedded at build. */
+:root {
+  --ink:#172d35; --muted:#52666b; --paper:#f4f5f0; --card:#fff;
+  --line:#dce3de; --accent:#116c59; --mint:#e2f1e9; --nav:#142c33;
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--paper); font-synthesis:none;
+}
+* { box-sizing:border-box }
+body { margin:0 }
+button,input { font:inherit; color:inherit }
+button,a,input,summary { touch-action:manipulation }
+button,summary { cursor:pointer }
+a { color:var(--accent); text-decoration:none }
+a:hover { text-decoration:underline }
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.node:focus-visible { outline:3px solid #b45d24; outline-offset:4px }
+h1,h2,h3,p { margin:0 }
+button { border:0 }
+aside { position:fixed; inset:0 auto 0 0; width:224px; background:var(--nav); color:#eaf2ed; padding:32px 19px; display:flex; flex-direction:column; z-index:20; overflow:auto }
+.brand { display:flex; align-items:center; gap:11px; padding:0 12px 35px; font-size:20px; font-weight:650; overflow-wrap:anywhere }
+.mark { flex-shrink:0; background:#d5edbe; color:#213c32; width:35px; height:35px; border-radius:10px; display:grid; place-items:center; font-weight:800; transform:rotate(-5deg) }
+.navcaption { font-size:10px; letter-spacing:1.6px; text-transform:uppercase; color:#abc2c5; padding:0 13px 12px }
+.nav { display:grid; gap:7px }
+.nav button { border-radius:9px; padding:13px 12px; text-align:left; background:transparent; color:#c6d6d8; font-size:13px }
+.nav button.active { background:#29454a; color:white }
+.nav button:hover { background:#243d43 }
+.asidefoot { margin-top:auto; border-top:1px solid #365057; padding:22px 12px 0; font-size:12px; line-height:1.8; color:#b4c8c9 }
+.asidefoot strong { display:block; color:#e1ece7 }
+main { margin-left:224px; padding:0 40px 40px; max-width:1680px }
+.topbar { min-height:84px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:20px }
+.crumb { font-size:12px; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap }
+.crumb strong { color:var(--ink) }
+.searchbox { display:flex; align-items:center; gap:9px; background:white; border:1px solid var(--line); border-radius:9px; padding:9px 12px; width:40%; max-width:380px }
+.searchbox input { width:100%; min-width:0; border:0; font-size:12px; background:transparent }
+.key { border:1px solid var(--line); font-size:10px; padding:1px 5px; border-radius:4px }
+.hero { padding:36px 0 27px }
+.eyebrow { font-size:10px; text-transform:uppercase; letter-spacing:1.6px; color:var(--accent); font-weight:650; margin-bottom:11px }
+h1 { font-size:clamp(30px,3.5vw,46px); font-weight:580; letter-spacing:-1.5px; line-height:1.12; overflow-wrap:anywhere }
+.hero p { color:var(--muted); font-size:14px; line-height:1.65; max-width:800px; margin-top:12px }
+.btn { display:inline-flex; align-items:center; padding:10px 14px; background:white; border:1px solid var(--line); border-radius:8px; font-size:12px; line-height:1.4; overflow-wrap:anywhere }
+.btn:hover { background:#edf3ed; text-decoration:none }
+.stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:26px }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:17px 20px; display:flex; align-items:center; gap:16px }
+.stat strong { font-size:27px; font-weight:550 }
+.stat span { font-size:12px; line-height:1.55; color:var(--muted) }
+.grid-main { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr); gap:20px }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; min-width:0; margin-bottom:20px }
+.panelhead { padding:22px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px }
+.panelhead h2 { font-size:17px; font-weight:600 }
+.panelhead p { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5 }
+.textbtn { background:none; color:var(--accent); font-size:12px; padding:5px }
+.pill { display:inline-block; border-radius:5px; padding:4px 7px; background:var(--mint); color:#28523f; font-size:12px }
+.graph { background:radial-gradient(#dfe6e0 .8px,transparent .8px); background-size:17px 17px; margin:0 16px; border-radius:10px }
+.graph svg { display:block; width:100%; height:auto }
+.graph .edge { stroke:#527565; stroke-width:1.4; fill:none }
+.graph text { font-family:inherit; fill:var(--ink); font-size:11px }
+.graph .node rect { fill:white; stroke:#c9d8ce }
+.graph .node { cursor:pointer }
+.graph .node:hover rect,.graph .node:focus rect { stroke:var(--accent); stroke-width:2 }
+.graph .core rect { fill:#173c39 }
+.graph .core text { fill:white }
+.graph .subtext { fill:#52695c; font-size:9px }
+.graph .core .subtext { fill:#c3dbcb }
+.graphnote,.peer-list { padding:12px 24px; color:var(--muted); font-size:12px; line-height:1.65 }
+.peer-list .chip { margin:8px 8px 0 0 }
+.access { padding:0 22px 14px }
+.access > a,.access > div,.access > span { display:block; border-bottom:1px solid var(--line); padding:15px 0; font-size:13px }
+.quietbox { background:#f7f8f3; border-radius:10px; padding:16px; margin:6px 22px 20px; font-size:12px; line-height:1.65; color:var(--muted) }
+.quietbox strong { display:block; color:var(--ink); margin-bottom:4px }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+.list { padding:0 24px 14px }
+.listitem { width:100%; text-align:left; background:none; border-top:1px solid var(--line); padding:15px 0; display:flex; justify-content:space-between; gap:12px; align-items:center; font-size:13px; line-height:1.6 }
+.listitem span { font-size:12px; color:var(--muted) }
+footer { padding-top:26px; font-size:12px; color:var(--muted); line-height:1.6 }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 22px }
+.chip { border:1px solid var(--line); background:white; border-radius:7px; padding:9px 13px; font-size:12px }
+.chip.active { background:var(--ink); color:white; border-color:var(--ink) }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px }
+.feature { border:1px solid var(--line); border-radius:12px; background:white; padding:20px; text-align:left; display:flex; flex-direction:column; gap:13px; min-height:160px; width:100%; overflow-wrap:anywhere }
+.feature:hover { border-color:#648d76; box-shadow:0 4px 15px #12322508 }
+.feature .number { font-family:ui-monospace,monospace; font-size:11px; color:var(--accent) }
+.feature h2 { font-size:15px; line-height:1.45; font-weight:550 }
+.feature p { font-size:12px; color:var(--muted); line-height:1.6; margin-top:auto }
+.arrow { color:var(--accent); align-self:flex-end; font-size:12px }
+.table-wrap { overflow:auto }
+table { width:100%; border-collapse:collapse; font-size:12px; text-align:left }
+th { padding:13px 22px; color:var(--muted); background:#f8faf6; font-weight:500; font-size:11px; text-transform:uppercase }
+td { padding:15px 22px; border-top:1px solid var(--line); line-height:1.6; vertical-align:top; overflow-wrap:anywhere }
+small { display:block; font-size:11px; color:var(--muted); line-height:1.6 }
+.proof { margin-top:6px; overflow-wrap:anywhere }
+.section { margin-top:22px }
+.notice { border:1px solid #dadfc4; background:#f8f8ed; padding:15px 19px; border-radius:10px; color:#525b34; font-size:12px; line-height:1.65; margin:22px 0 }
+.empty { padding:24px; color:var(--muted); font-size:13px; line-height:1.75 }
+.version { padding:22px 24px; border-top:1px solid var(--line); font-size:13px; line-height:1.8 }
+.version-top { display:flex; align-items:center; gap:12px; justify-content:space-between; flex-wrap:wrap }
+.version h3 { font-size:20px; font-weight:550 }
+.version ul { padding-left:18px }
+.version li { padding:5px 0 }
+.docrow { padding:16px 24px; border-top:1px solid var(--line); overflow-wrap:anywhere; font-size:13px }
+dialog { padding:0; border:1px solid var(--line); border-radius:16px; max-width:680px; width:calc(100% - 30px); max-height:85vh; color:var(--ink); background:white; box-shadow:0 25px 100px #081d3540 }
+dialog::backdrop { background:#102d3a99 }
+.dialoghead { display:flex; align-items:start; justify-content:space-between; padding:26px; border-bottom:1px solid var(--line); gap:15px }
+.dialoghead h2 { font-size:22px; line-height:1.3 }
+.close { background:#f1f4ed; border-radius:7px; width:36px; height:36px; font-size:22px; flex-shrink:0 }
+.dialogbody { padding:24px; font-size:13px; line-height:1.75; overflow-wrap:anywhere }
+.dialogbody p { margin-bottom:12px; color:var(--muted) }
+.flow { background:#f5f7f1; border-radius:8px; padding:12px; margin:8px 0 }
+.pathtext { font-family:ui-monospace,monospace; word-break:break-all }
+.arch-flow { display:flex; gap:14px; padding:5px 24px 24px; flex-wrap:wrap }
+.arch-block { flex:1; min-width:180px; padding:17px; border:1px solid var(--line); border-radius:10px; background:#f8faf6 }
+.arch-block h3 { font-size:13px }
+.arch-block p { margin-top:8px; font-size:12px; color:var(--muted); line-height:1.65 }
+summary { padding:10px; font-size:13px }
+.muted { color:var(--muted) }
+.sr-only,.skip { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.skip:focus { width:auto; height:auto; clip-path:none; left:240px; top:10px; z-index:40; background:white; padding:12px }
+@media(max-width:1150px) {
+  aside { width:190px; padding:26px 12px }
+  main { margin-left:190px; padding:0 24px 30px }
+  .grid-main { grid-template-columns:minmax(0,1.65fr) minmax(220px,1fr) }
+  .stat { padding:15px; gap:10px }
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:780px) {
+  aside { position:relative; width:100%; padding:12px 14px; display:block }
+  .brand { padding:0 0 12px; font-size:17px }
+  .mark { width:28px; height:28px }
+  .navcaption,.asidefoot { display:none }
+  .nav { display:flex; overflow-x:auto; gap:4px }
+  .nav button { white-space:nowrap; padding:12px; font-size:12px }
+  main { margin:0; padding:0 18px 25px }
+  .topbar { min-height:70px; gap:10px }
+  .searchbox { width:65%; max-width:none }
+  .crumb { font-size:11px }
+  .key { display:none }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .stat { padding:13px }
+  .stat span { font-size:11px }
+  .grid-main,.row2 { grid-template-columns:1fr }
+  .panelhead { padding:19px }
+  .graph { margin:0 7px }
+  th,td { padding:12px }
+  .feature { padding:15px; min-height:145px }
+  .skip:focus { left:14px }
+}
+@media(max-width:400px) { .cards { grid-template-columns:1fr } }
+@media(prefers-reduced-motion:no-preference) { .feature,.btn,.nav button { transition:background .15s,border-color .15s } }
+
+/* The discovery contract is the first view for applications that expose it. */
+.identity-context { padding:16px 20px; background:var(--mint); border-radius:12px; margin-bottom:24px; font-size:13px; line-height:1.65; overflow-wrap:anywhere }
+.identity-context p { margin-bottom:6px }
+.identity-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:24px; align-items:start }
+.identity-section { min-width:0; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; line-height:1.7; font-size:14px; overflow-wrap:anywhere }
+.identity-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:13px }
+.identity-heading h2 { font-size:20px; line-height:1.3; letter-spacing:-.3px }
+.identity-heading .pill { flex-shrink:0; font-size:10px }
+.identity-section ul { padding-left:18px; margin:12px 0 }
+.identity-section li { margin:7px 0 }
+.identity-links a,.identity-capabilities a { font-weight:600 }
+.identity-capabilities p { color:var(--muted); font-size:12px; margin:3px 0 8px }
+.identity-gaps { border-left:3px solid #cfa775; padding:9px 13px; background:#faf5eb; margin:16px 0; font-size:12px }
+.identity-gaps ul { margin:4px 0 }
+.identity-sources { border-top:1px solid var(--line); padding-top:12px; font-size:11px; color:var(--muted) }
+.identity-sources small { display:block }
+@media(max-width:1000px) { .identity-grid { grid-template-columns:1fr } }
+@media(max-width:600px) { .identity-section { padding:19px } .identity-heading { flex-wrap:wrap; gap:8px } .identity-heading h2 { font-size:19px } }
+
+/* Application reference portal: environments first, delivery history second. */
+:root { --paper:#f5f7f8; --line:#dfe6e8; --ink:#19333e; --muted:#586b75; --accent:#126456; --mint:#e7f3ed }
+.site-header { background:#fff; border-top:4px solid #173c39; border-bottom:1px solid var(--line) }
+.topbar { max-width:1360px; margin:auto; min-height:90px; padding:0 36px; border:0; gap:28px }
+.brand { padding:0; background:none; font-size:21px; text-align:left; letter-spacing:-.3px; flex-shrink:0 }
+.brand small { font-size:11px; font-weight:400; letter-spacing:.1px; margin-top:3px }
+.mark { width:39px; height:39px; border-radius:10px; color:#fff; background:#173c39; font-size:20px; transform:none }
+.header-context { margin-right:auto; color:var(--muted); font-size:12px }
+.searchbox { width:340px; max-width:38%; background:#f7f9fa; padding:11px 12px; border-radius:7px }
+.searchbox input { font-size:12px }
+.nav { max-width:1360px; margin:auto; padding:0 36px; display:flex; gap:24px; overflow:auto; scrollbar-width:thin }
+.nav button { flex-shrink:0; padding:15px 0; background:none; color:var(--muted); border-radius:0; border-bottom:3px solid transparent; font-size:12px; font-weight:550; white-space:nowrap }
+.nav button:hover { color:var(--ink); background:none; border-bottom-color:#bccfc8 }
+.nav button.active { color:var(--accent); background:none; border-bottom-color:var(--accent) }
+main { max-width:1360px; padding:0 36px 30px; margin:0 auto }
+.hero { padding:35px 0 28px }
+h1 { font-size:clamp(30px,3vw,41px); line-height:1.2; font-weight:650; letter-spacing:-1.2px }
+.hero p { font-size:14px; max-width:830px; margin-top:10px; line-height:1.65 }
+.eyebrow { font-size:10px; letter-spacing:1.5px; margin-bottom:10px }
+.label { display:block; color:var(--muted); font-size:11px; font-weight:500; letter-spacing:.2px; margin-bottom:8px }
+.mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.95em; letter-spacing:-.2px }
+.overview-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:38px }
+.overview-heading .hero { padding-bottom:22px }
+.repo-version { border-left:1px solid #cddadb; padding-left:28px; min-width:218px; margin:25px 0 5px }
+.repo-version strong { display:block; font-size:22px; font-weight:600; margin:8px 0 }
+.repo-version small { font-size:10px }
+.overview-actions { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:0 0 28px }
+.overview-actions .btn { background:white; font-size:12px; padding:8px 12px; border-radius:6px }
+.context-label { margin-left:auto; color:var(--muted); font-size:11px }
+.overview-grid { display:grid; grid-template-columns:minmax(0,2.25fr) minmax(270px,1fr); gap:22px; align-items:start }
+.panel { border-radius:10px; box-shadow:0 2px 4px #18313a03; margin-bottom:24px }
+.panelhead { padding:22px 22px 19px; align-items:flex-start }
+.panelhead h2 { font-size:17px; font-weight:650; letter-spacing:-.25px }
+.panelhead p { font-size:11px; margin-top:6px }
+.panelhead .textbtn { flex-shrink:0; margin-top:1px; font-size:11px }
+.textbtn { font-size:12px; line-height:1.5; text-align:left; border-radius:4px }
+.textbtn:hover { text-decoration:underline }
+.pill { background:var(--mint); font-size:10px; font-weight:550; padding:4px 7px; line-height:1.4; border-radius:4px; width:fit-content }
+.pill.neutral { background:#f0f2f6; color:#4b6074 }
+.table-wrap { max-width:100% }
+table { font-size:12px }
+th { padding:12px 20px; font-size:10px; text-transform:none; letter-spacing:.1px; background:#f7f9fa; white-space:nowrap; border-top:1px solid var(--line) }
+td { padding:19px 20px; line-height:1.65 }
+.environment-table th:first-child { width:23% }
+.environment-table th:nth-child(2) { width:35% }
+.env-link { background:none; color:var(--ink); padding:0; font-weight:650; font-size:13px; text-align:left; margin:0 0 5px; display:flex; gap:10px; align-items:center }
+.env-link span { color:var(--accent); font-weight:400 }
+.env-link:hover { color:var(--accent); text-decoration:underline }
+.host { display:block; font-size:11px; overflow-wrap:anywhere; line-height:1.85 }
+.more-hosts { display:block; padding:4px 0 3px; font-size:11px }
+.unknown { color:#6a7580; font-size:12px }
+.proof { margin-top:4px; font-size:10px }
+.stack-list { margin:0; padding:0 22px }
+.stack-list > div { display:flex; align-items:center; gap:12px; justify-content:space-between; padding:12px 0; border-top:1px solid var(--line); font-size:12px }
+.stack-list dt { font-weight:550 }
+.stack-list small { font-size:10px; font-weight:400 }
+.stack-list dd { margin:0; text-align:right; flex-shrink:0 }
+.section-foot { padding:15px 22px 19px; color:var(--muted); font-size:10px; line-height:1.6 }
+.release-row { display:grid; grid-template-columns:100px minmax(0,1fr) 24px; gap:17px; padding:22px; border-top:1px solid var(--line); align-items:start }
+.release-number { display:flex; flex-direction:column; gap:10px }
+.release-link { padding:0; background:none; color:var(--accent); font-weight:650; font-size:17px; text-align:left; white-space:nowrap }
+.release-link span { font-size:12px; font-weight:400 }
+.release-copy h3 { font-size:14px; line-height:1.5; font-weight:650 }
+.release-copy h3 button { background:none; padding:0; text-align:left; font-weight:inherit }
+.release-copy h3 button:hover { text-decoration:underline; color:var(--accent) }
+.release-copy > p { color:var(--muted); margin-top:7px; font-size:12px; line-height:1.65; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.release-meta { display:flex; flex-wrap:wrap; column-gap:13px; row-gap:5px; margin-top:12px; color:var(--muted); font-size:10px; line-height:1.6 }
+.release-open { padding:0; background:none; color:var(--accent); font-size:19px; border-radius:4px }
+.reference-foot { border-top:1px solid var(--line); margin:2px 22px 0; padding:17px 0; line-height:1.8; font-size:11px; color:var(--muted) }
+.reference-foot .textbtn { display:block; padding:6px 0 0; font-size:11px }
+.access { padding:0 22px 5px }
+.access > a,.access > div,.access > span { font-size:12px; padding:13px 0 }
+.access > :last-child { border:0 }
+.tabs { margin:0 0 24px }
+.chip { border-radius:6px; padding:10px 15px; font-size:12px }
+.chip.active { background:#173c39; border-color:#173c39 }
+.tab-count { opacity:.8; margin-left:10px; font-family:ui-monospace,monospace }
+.environment-summary { display:grid; grid-template-columns:1.3fr 1fr 1fr; padding:25px 28px; margin-bottom:24px; border:1px solid var(--line); background:white; border-radius:10px; gap:28px }
+.environment-summary > div+div { padding-left:26px; border-left:1px solid var(--line) }
+.environment-summary h2 { font-size:13px; font-weight:500; margin-bottom:10px }
+.environment-summary strong { display:block; font-size:17px }
+.environment-summary .label { margin-bottom:10px }
+.reading-note { margin:0 0 24px; font-size:12px; color:var(--muted); line-height:1.75 }
+.source-details > .reading-note { margin:5px 22px 16px }
+.arch-flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; padding:0 22px 24px }
+.arch-block { min-width:0; background:#f9fbfa; padding:18px }
+.arch-block h3 { font-size:15px; margin-top:5px }
+.detail-notes { padding:0 22px 22px; font-size:12px; line-height:1.7 }
+.detail-notes article { padding-top:16px; border-top:1px solid var(--line); margin-top:12px }
+.detail-notes h3 { font-size:13px; margin-bottom:5px }
+.source-details summary { padding:16px 20px; font-size:12px }
+footer { margin-top:7px; padding-top:20px; border-top:1px solid #cedbde; font-size:11px }
+.footer-line { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px }
+footer .source-details { margin-top:10px }
+footer .source-details summary { padding:6px 0; font-size:11px; width:fit-content }
+footer ul { line-height:1.8; max-width:950px }
+.core-links { display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; font-size:10px }
+dialog { max-width:820px; max-height:90vh; border-radius:12px }
+.dialoghead { padding:23px 28px; background:#f8faf9 }
+.dialoghead h2 { font-size:23px; line-height:1.45; letter-spacing:-.4px }
+.dialogbody { padding:24px 28px 30px; font-size:13px; line-height:1.75 }
+.release-detail-meta { display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:18px; color:var(--muted); font-size:11px }
+.release-summary { font-size:14px }
+.detail-section { border-top:1px solid var(--line); padding-top:18px; margin-top:23px }
+.detail-section h3 { font-size:15px; margin-bottom:16px }
+.detail-section h4 { font-size:12px; color:var(--muted); margin:18px 0 9px; font-weight:550 }
+.detail-section > ul { padding-left:18px }
+.changes { padding:0; margin:0; list-style:none }
+.changes li { display:flex; align-items:flex-start; gap:15px; margin:11px 0; font-size:13px }
+.ticket { color:var(--accent); background:#eef4f0; border-radius:4px; padding:2px 5px; font-size:10px; min-width:85px; text-align:center }
+.deployment-line { display:grid; grid-template-columns:120px minmax(0,1fr); gap:20px; margin:18px 0 }
+.deployment-line > strong { font-size:12px }
+.deployment-line p { margin:8px 0 0; font-size:12px }
+.detail-source { margin-top:25px; padding-top:22px; border-top:1px solid var(--line) }
+.detail-source small { margin-top:7px }
+.identity-context { background:#edf3f2; font-size:12px }
+.identity-section { font-size:13px; border-radius:10px }
+.identity-heading h2 { font-size:19px }
+.skip:focus { left:14px; top:9px }
+@media(min-width:1100px) { .environment-table { min-height:195px } }
+@media(max-width:1050px) {
+  .topbar,.nav { padding-left:24px; padding-right:24px }
+  main { padding:0 24px 30px }
+  .nav { gap:23px }
+  .header-context { display:none }
+  .searchbox { margin-left:auto; width:340px; max-width:55% }
+  .overview-grid { grid-template-columns:minmax(0,1fr) 280px; gap:18px }
+  .release-row { grid-template-columns:84px minmax(0,1fr); gap:15px }
+  .release-open { display:none }
+  th,td { padding:14px }
+  .repo-version { min-width:190px }
+}
+@media(max-width:820px) {
+  .overview-grid { grid-template-columns:1fr }
+  .overview-heading { gap:20px }
+  .repo-version { min-width:0; padding-left:20px }
+  .repo-version strong { font-size:18px }
+  .arch-flow { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .stack-list { display:grid; grid-template-columns:1fr 1fr; column-gap:28px }
+  .stack-list > div { align-items:flex-start }
+  .nav { gap:23px }
+  .nav button { padding-top:13px; padding-bottom:13px }
+}
+@media(max-width:600px) {
+  .topbar { min-height:84px; padding:15px 18px; flex-wrap:wrap; gap:14px }
+  .brand { padding:0; font-size:19px }
+  .searchbox { max-width:100%; width:100%; margin:0; padding:10px }
+  .key { display:none }
+  .nav { padding:0 18px; gap:24px }
+  main { padding:0 16px 25px }
+  .hero { padding:28px 0 24px }
+  .hero p { font-size:13px }
+  .overview-heading { grid-template-columns:1fr; gap:0 }
+  .overview-heading .hero { padding-bottom:15px }
+  .repo-version { margin:0 0 18px; border:0; padding:13px 16px; background:#eaf1ef; border-radius:7px }
+  .repo-version .label { margin-bottom:4px }
+  .repo-version strong { margin:3px 0 5px; font-size:18px }
+  .repo-version small { display:inline; margin-right:8px }
+  .overview-actions { gap:12px; margin-bottom:23px }
+  .context-label { display:none }
+  .panelhead { padding:19px 17px 17px }
+  .panelhead h2 { font-size:16px }
+  .panelhead p { max-width:230px; font-size:11px }
+  .panelhead .textbtn { font-size:10px }
+  .environment-table thead { display:none }
+  .environment-table tr { display:grid; grid-template-columns:1fr 1.2fr; padding:15px 17px; border-top:1px solid var(--line); gap:9px 15px }
+  .environment-table td { display:block; padding:0; border:0; min-width:0 }
+  .environment-table td:first-child { grid-column:1 / -1; margin-bottom:2px }
+  .environment-table td:nth-child(2)::before { content:'Version observée'; display:block; font-size:10px; color:var(--muted); margin-bottom:5px }
+  .environment-table td:nth-child(3)::before { content:'Hosts'; display:block; font-size:10px; color:var(--muted); margin-bottom:5px }
+  .host { font-size:10px }
+  .stack-list { padding:0 17px; display:block }
+  .release-row { padding:19px 17px; grid-template-columns:1fr; gap:11px }
+  .release-number { flex-direction:row; align-items:center; gap:12px }
+  .release-meta { font-size:10px; gap:5px 13px }
+  .environment-summary { grid-template-columns:1fr; gap:19px; padding:20px }
+  .environment-summary > div+div { border-left:0; padding-left:0; border-top:1px solid var(--line); padding-top:18px }
+  .arch-flow { grid-template-columns:1fr; padding:0 17px 20px }
+  .table-wrap table:not(.environment-table) { min-width:580px }
+  .cards { grid-template-columns:1fr }
+  .dialoghead { padding:19px }
+  .dialoghead h2 { font-size:20px }
+  .dialogbody { padding:19px }
+  .deployment-line { grid-template-columns:1fr; gap:8px }
+  .changes li { display:block }
+  .ticket { display:inline-block; margin-bottom:5px }
+  .changes li > span+span { display:block }
+}
+
+/* Corpus service contract: service card, levels and indicators. */
+.pill.ok { background:var(--mint); color:#1f5a40 }
+.pill.warn { background:#fbefd9; color:#7a4a12 }
+.pill.ko { background:#f9e1dc; color:#8a2c1c }
+.service-levels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; padding:0 22px 20px }
+.service-levels strong { display:block; font-size:20px; font-weight:600; margin-bottom:4px }
+.service-levels small { display:block; color:var(--muted); font-size:11px; margin-top:4px }
+.service-missing { border-left:3px solid #cfa775; padding:11px 15px; background:#faf5eb; margin:0 22px 20px; font-size:13px }
+.service-missing ul { margin:6px 0 0; padding-left:18px }
+.service-missing li, .service-list li { margin:6px 0 }
+.service-missing small, .service-list small, .service-checks small { display:block; color:var(--muted); font-size:11px; margin-top:2px }
+.service-note { padding:0 22px 20px; font-size:13px }
+.service-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 22px; margin:0; padding:0 22px 20px }
+.service-facts dt { color:var(--muted); font-size:11px; margin-bottom:4px }
+.service-facts dd { margin:0; font-size:13px }
+.service-checks { list-style:none; padding:0 22px 20px; margin:0 }
+.service-checks li { border-top:1px solid var(--line); padding:10px 0; font-size:13px }
+.service-checks li.ko .label { color:#8a2c1c }
+.service-checks li.ok .label { color:#1f5a40 }
+.service-list { margin:0; padding:0 22px 20px 40px; font-size:13px }
+.service-cards { padding:0 22px 22px }
+@media(max-width:780px) { .service-levels, .service-facts { grid-template-columns:1fr } }
+</style></head><body><div id="app"></div><noscript><p>Activer JavaScript pour explorer le portail. Les documents restent dans le dépôt Git.</p></noscript><script type="application/json" id="portal-data">{"schema_version":1,"generated_at":"2026-12-07T13:04:43.692Z","identity":{"name":"Application B","description":"Application B (application fictive) est un portail de suivi des commandes fournisseurs : état des commandes, dates de livraison promises, réceptions et retards.","eyebrow":"Portail applicatif","repository_url":"https://github.com/benjamin-blanchet/application-b","ref":"main"},"systems":[{"id":"application-a","name":"Application A","description":"Référentiel fournisseurs (application fictive).","evidence":"README.md","repository_url":null,"observed_on":null,"interfaces":[{"id":"fournisseurs-depuis-application-a","direction":"inbound","protocol":"rest","channel":"PUT /api/v1/suppliers/{supplierId}","from":["application-a"],"to":[],"confidence":"confirmed","source":"code","evidence":[{"path":"src/suppliers.js","url":"https://github.com/benjamin-blanchet/application-b/blob/main/src/suppliers.js"},{"path":"src/server.js","url":"https://github.com/benjamin-blanchet/application-b/blob/main/src/server.js"}],"registry":"doc/architecture/boundary.yaml"}]},{"id":"application-c","name":"Application C","description":"Facturation (application fictive).","evidence":"README.md","repository_url":null,"observed_on":null,"interfaces":[{"id":"demande-facturation-vers-application-c","direction":"outbound","protocol":"rest","channel":"POST /api/v1/invoice-requests","from":[],"to":["application-c"],"confidence":"confirmed","source":"code","evidence":[{"path":"src/billing-client.js","url":"https://github.com/benjamin-blanchet/application-b/blob/main/src/billing-client.js"},{"path":"src/server.js","url":"https://github.com/benjamin-blanchet/application-b/blob/main/src/server.js"}],"registry":"doc/architecture/boundary.yaml"}]}],"interfaces":[{"id":"fournisseurs-depuis-application-a","direction":"inbound","protocol":"rest","channel":"PUT /api/v1/suppliers/{supplierId}","from":["application-a"],"to":[],"confidence":"confirmed","source":"code","evidence":[{"path":"src/suppliers.js","url":"https://github.com/benjamin-blanchet/application-b/blob/main/src/suppliers.js"},{"path":"src/server.js","url":"https://github.com/benjamin-blanchet/application-b/blob/main/src/server.js"}],"registry":"doc/architecture/boundary.yaml"},{"id":"demande-facturation-vers-application-c","direction":"outbound","protocol":"rest","channel":"POST /api/v1/invoice-requests","from":[],"to":["application-c"],"confidence":"confirmed","source":"code","evidence":[{"path":"src/billing-client.js","url":"https://github.com/benjamin-blanchet/application-b/blob/main/src/billing-client.js"},{"path":"src/server.js","url":"https://github.com/benjamin-blanchet/application-b/blob/main/src/server.js"}],"registry":"doc/architecture/boundary.yaml"}],"features":[{"path":"doc/project/features/demande-facturation/README.md","title":"Demande de facturation","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/demande-facturation/README.md","description":"Demander à Application C (facturation) la mise en facturation d'une commande entièrement reçue, avec relance automatique.","id":"demande-facturation","domain":"Échanges avec les applications voisines"},{"path":"doc/project/features/reception-livraisons/README.md","title":"Réception des livraisons","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/reception-livraisons/README.md","description":"Enregistrer les réceptions partielles ou complètes d'une commande et clôturer la commande une fois tout reçu.","id":"reception-livraisons","domain":"Commandes et réceptions"},{"path":"doc/project/features/suivi-commandes/README.md","title":"Suivi des commandes fournisseurs","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/suivi-commandes/README.md","description":"Créer une commande fournisseur, la consulter, filtrer par fournisseur et repérer les commandes en retard.","id":"suivi-commandes","domain":"Commandes et réceptions"},{"path":"doc/project/features/synchronisation-fournisseurs/README.md","title":"Synchronisation des fournisseurs","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/synchronisation-fournisseurs/README.md","description":"Tenir à jour la copie locale des fournisseurs poussée par Application A (référentiel fournisseurs).","id":"synchronisation-fournisseurs","domain":"Échanges avec les applications voisines"}],"documents":[{"path":"doc/project/features/demande-facturation/README.md","title":"Demande de facturation","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/demande-facturation/README.md","description":"Demander à Application C (facturation) la mise en facturation d'une commande entièrement reçue, avec relance automatique."},{"path":"doc/project/features/README.md","title":"Catalogue des fonctionnalités","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/README.md","description":"Les quatre dossiers de fonctionnalités de l'application, à l'état d'ébauche."},{"path":"doc/project/features/reception-livraisons/README.md","title":"Réception des livraisons","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/reception-livraisons/README.md","description":"Enregistrer les réceptions partielles ou complètes d'une commande et clôturer la commande une fois tout reçu."},{"path":"doc/project/features/suivi-commandes/README.md","title":"Suivi des commandes fournisseurs","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/suivi-commandes/README.md","description":"Créer une commande fournisseur, la consulter, filtrer par fournisseur et repérer les commandes en retard."},{"path":"doc/project/features/synchronisation-fournisseurs/README.md","title":"Synchronisation des fournisseurs","date":"2026-11-26","url":"https://github.com/benjamin-blanchet/application-b/blob/main/doc/project/features/synchronisation-fournisseurs/README.md","description":"Tenir à jour la copie locale des fournisseurs poussée par Application A (référentiel fournisseurs)."},{"path":"CHANGELOG.md","title":"Journal des versions — Application B","date":"2026-11-24","url":"https://github.com/benjamin-blanchet/application-b/blob/main/CHANGELOG.md","description":null}],"service":{"present":true,"on":"2026-12-07","conformity":"conforme","conformity_label":"Conforme","required":{"level":2,"rule":2,"provisional":false,"waiver":null},"reached":2,"target":3,"level_names":{"1":"visible","2":"exploitable","3":"augmenté"},"missing":[{"level":3,"id":"capabilities","label":"Fonctionnel","ok":false,"gaps":["Déclarer les capacités de l’application dans la fiche (entrées, sorties, conditions).","Faire relire par l’Équipe B les dossiers de fonctionnalités, encore à l’état d’ébauche."]},{"level":3,"id":"architecture","label":"Architecture technique","ok":false,"gaps":["Décrire les composants, le stockage et le déploiement sur les hôtes.","Ajouter un schéma d’architecture relu par l’Équipe B."]}],"checks":[{"level":1,"id":"service","label":"Fiche de service : équipe, contact, astreinte et criticité","ok":true,"gaps":[]},{"level":1,"id":"identity","label":"Présentation de l’application","ok":true,"gaps":[]},{"level":1,"id":"interfaces","label":"Interfaces","ok":true,"gaps":[]},{"level":2,"id":"operations","label":"Exploitation : runbooks et modes dégradés","ok":true,"gaps":[]},{"level":2,"id":"delivery","label":"Environnements et versions livrées","ok":true,"gaps":[]},{"level":2,"id":"incidents","label":"Historique d’incidents","ok":true,"pending":true,"gaps":["Viendra du serveur d’incidentologie, pas encore disponible : ne bloque pas le niveau 2"]},{"level":3,"id":"capabilities","label":"Fonctionnel","ok":false,"gaps":["Déclarer les capacités de l’application dans la fiche (entrées, sorties, conditions).","Faire relire par l’Équipe B les dossiers de fonctionnalités, encore à l’état d’ébauche."]},{"level":3,"id":"architecture","label":"Architecture technique","ok":false,"gaps":["Décrire les composants, le stockage et le déploiement sur les hôtes.","Ajouter un schéma d’architecture relu par l’Équipe B."]},{"level":3,"id":"decisions","label":"Décisions","ok":true,"pending":true,"gaps":["Emplacement des décisions à définir : ne bloque pas le niveau 3"]}],"declared":{"application_id":"application-b","it_id":"APP-0000","scope":"applicatif","owner":{"team":"Équipe B","contact":"canal de l'équipe B"},"on_call":"Rotation de l'équipe B","criticality":"forte","strong_evolution":false,"mcp_server":null,"default_classification":"interne","contract_version":"0.1"},"review":{"last":"2026-12-07","overdue":false,"max_days":92},"waivers":[],"custom_targets":[]},"indicators":{"conformity":{"status":"conforme","required":2,"reached":2},"freshness":{"documents":6,"dated":6,"older_than_max":0,"max_days":183},"traceability":{"claims":8,"sourced":8,"target":0.95},"forbidden_data":{"scanned":174,"detections":0}},"restricted_hidden":0,"skeleton_hidden":35,"support":{"issues_url":"https://github.com/benjamin-blanchet/application-b/issues","new_issue_url":"https://github.com/benjamin-blanchet/application-b/issues/new"},"application_card":{"data":{"schema_version":1,"application":{"id":"application-b","name":"Application B","aliases":["APP-0000"],"repository_url":null,"ref":null},"snapshot":{"label":"Dépôt d’essai fictif, révision lue le 7 décembre 2026","sha256":null,"revision":"5d87d675b6119d90e6a7ef6554bd9a45dd2f4d07","note":"Application fictive de démonstration : aucune entreprise, aucun environnement réel. Les sources sont les fichiers du dépôt d’essai à la révision indiquée ; le dépôt n’a pas de remote Git."},"sections":{"identity":{"status":"documented","summary":"Application B (application fictive) est un portail de suivi des commandes fournisseurs : état des commandes, dates de livraison promises, réceptions et retards.","source_ids":["readme","package-json"],"links":[{"label":"README du dépôt","path":"README.md"}],"gaps":[]},"purpose":{"status":"documented","summary":"Savoir à tout moment où en est une commande fournisseur, repérer les retards avant qu’ils ne bloquent un chantier et déclencher la facturation sans ressaisie une fois la marchandise reçue.","source_ids":["readme"],"links":[{"label":"README du dépôt","path":"README.md"}],"gaps":[]},"capabilities":{"status":"unknown","summary":"Le fonctionnel n’est pas encore décrit dans la fiche : aucune capacité n’y est déclarée.","source_ids":[],"links":[],"gaps":["Déclarer les capacités de l’application dans la fiche (entrées, sorties, conditions).","Faire relire par l’Équipe B les dossiers de fonctionnalités, encore à l’état d’ébauche."]},"data":{"status":"partial","summary":"Application B détient les commandes fournisseurs, leurs lignes et les réceptions. Les fournisseurs sont une copie en lecture du référentiel d’Application A ; les factures restent dans Application C.","source_ids":["readme"],"links":[{"label":"README du dépôt","path":"README.md"}],"gaps":["Modèle de données et durées de conservation non documentés."]},"interactions":{"status":"documented","summary":"Une interface entrante : Application A (référentiel fournisseurs) pousse chaque fournisseur par PUT /api/v1/suppliers/{supplierId}. Une interface sortante : demande de facturation à Application C par POST /api/v1/invoice-requests, avec file de relance.","source_ids":["readme","code-serveur","code-fournisseurs","code-facturation"],"links":[{"label":"Registre des interfaces","path":"doc/architecture/boundary.yaml"}],"gaps":[]},"architecture":{"status":"unknown","summary":"L’architecture technique n’est pas encore décrite dans le corpus.","source_ids":[],"links":[],"gaps":["Décrire les composants, le stockage et le déploiement sur les hôtes.","Ajouter un schéma d’architecture relu par l’Équipe B."]},"operations":{"status":"documented","summary":"Le runbook décrit la vérification de santé (/health), le démarrage et l’arrêt, la livraison, le retour à la version précédente et les incidents fréquents. Une note décrit les modes dégradés quand Application A, Application C ou la base est indisponible.","source_ids":["runbook","modes-degrades","integration-continue"],"links":[{"label":"Runbook","path":"docs/RUNBOOK.md"},{"label":"Modes dégradés","path":"docs/MODES-DEGRADES.md"}],"gaps":[]},"ownership":{"status":"documented","summary":"Application maintenue par l’Équipe B. Contact : canal de l’équipe B. Astreinte : rotation de l’équipe B. Les engagements déclarés sont dans la fiche de service.","source_ids":["readme"],"links":[{"label":"Fiche de service","path":"doc/service.json"}],"gaps":[]},"contribution":{"status":"documented","summary":"Toute modification passe par une demande de fusion relue par l’Équipe B ; l’intégration continue exécute les tests ; chaque livraison complète le journal des versions.","source_ids":["readme","integration-continue"],"links":[],"gaps":[]},"trust":{"status":"partial","summary":"Les affirmations reposent sur le code et les documents du dépôt à la révision lue. Les dates de déploiement sont celles que l’équipe déclare dans le journal des versions.","source_ids":["readme","journal-versions"],"links":[],"gaps":["Aucune observation indépendante des environnements.","Application fictive : aucune donnée de production."]}},"capabilities":[],"sources":[{"id":"readme","path":"README.md","sha256":"3cf21d5e40c0aa65cb04e1f5b2e34fed7eaf439340f49fa99cf9dc8a3428958a","scope":"intent","dated_on":"2026-12-07","environment":null},{"id":"package-json","path":"package.json","sha256":"d6833319338e23be0c886325d337041b2209ad95efd6399a1ae9ed473d4f53f7","scope":"implementation","dated_on":"2026-12-07","environment":null},{"id":"journal-versions","path":"CHANGELOG.md","sha256":"5e6a02e1c65a45e797006d5fb68dbc66adeb0d111ea146f9307ba980cbf794de","scope":"history","dated_on":"2026-11-24","environment":null},{"id":"integration-continue","path":".github/workflows/ci.yml","sha256":"897927bdec520181dd7109cd7d1cfcaf259a31943fe116ebf198f06dcad7110e","scope":"implementation","dated_on":"2026-12-07","environment":null},{"id":"code-serveur","path":"src/server.js","sha256":"a088aa0f90818f79267e2a4e7dbc0e07e8686fd3bda2e3b7e09244336fb2924f","scope":"implementation","dated_on":"2026-12-07","environment":null},{"id":"code-fournisseurs","path":"src/suppliers.js","sha256":"1b61bf569c25839a2779bbb53e8bdc01b2c5f1cf5be4ecc2f8c52984879d9efd","scope":"implementation","dated_on":"2026-12-07","environment":null},{"id":"code-facturation","path":"src/billing-client.js","sha256":"13e8d78328f2e183c4ca9aa628e0003b3e4eeeb22959bd9ed95cfffcd000afff","scope":"implementation","dated_on":"2026-12-07","environment":null},{"id":"runbook","path":"docs/RUNBOOK.md","sha256":"aeb4b8fed756090c4c838227a8eeed69144cf089e6b320f6c2c974dba4b6a470","scope":"intent","dated_on":"2026-11-26","environment":null},{"id":"modes-degrades","path":"docs/MODES-DEGRADES.md","sha256":"e0174f342af27134dadf03334d422a82d521605a9be3b4c5f257d17554f1c408","scope":"intent","dated_on":"2026-11-26","environment":null}]},"section_labels":{"identity":"Présentation","purpose":"Finalité métier","capabilities":"Fonctionnalités","data":"Données","interactions":"Interfaces","architecture":"Architecture","operations":"Exploitation","ownership":"Responsabilités","contribution":"Contribution","trust":"Fiabilité des informations"},"status_labels":{"documented":"Documenté","partial":"Partiel","unknown":"Inconnu","not_applicable":"Non applicable","inaccessible":"Inaccessible"}},"application_state":{"schema_version":1,"application_id":"application-b","repository":{"version":"2.4.0","revision":"5d87d675b6119d90e6a7ef6554bd9a45dd2f4d07","evidence":"package.json"},"environments":[{"id":"recette","name":"Recette","url":"https://commandes-recette.example.invalid/","observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"},{"id":"production","name":"Production","url":"https://commandes.example.invalid/","observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"}],"components":[{"id":"api","name":"API et portail de suivi","kind":"Service web","description":"Sert le suivi des commandes, les réceptions et l’entrée des fournisseurs.","evidence":"src/server.js"},{"id":"relance-facturation","name":"File de relance des demandes de facturation","kind":"Traitement périodique","description":"Relance toutes les cinq minutes les demandes de facturation refusées ou sans réponse d’Application C.","evidence":"src/billing-client.js"}],"hosts":[{"name":"app-b-rec-01.example.invalid","environment":"recette","role":"Serveur applicatif","components":["api","relance-facturation"],"observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"},{"name":"app-b-prd-01.example.invalid","environment":"production","role":"Serveur applicatif","components":["api","relance-facturation"],"observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"},{"name":"app-b-prd-02.example.invalid","environment":"production","role":"Serveur applicatif","components":["api","relance-facturation"],"observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"}],"technologies":[{"id":"nodejs","name":"Node.js","version":"22","layer":"Exécution du service","scope":"repository","components":["api","relance-facturation"],"observed_on":null,"evidence":"package.json"},{"id":"postgresql","name":"PostgreSQL","version":"16","layer":"Base de données (recette et production)","scope":"documented","components":["api"],"observed_on":null,"evidence":"README.md"}],"version_observations":[{"id":"releve-recette-2026-11-25","environment":"recette","component":"api","version":"2.4.0","observed_on":"2026-11-25","note":"Version renvoyée par GET /health, relevée par l’Équipe B dans le runbook.","evidence":"docs/RUNBOOK.md"},{"id":"releve-production-2026-12-02","environment":"production","component":"api","version":"2.4.0","observed_on":"2026-12-02","note":"Version renvoyée par GET /health, relevée par l’Équipe B dans le runbook.","evidence":"docs/RUNBOOK.md"}],"releases":[{"id":"version-2-4-0","version":"2.4.0","title":"Relance des demandes de facturation et alerte sur les retards","kind":"release","status":"documented","documented_on":"2026-11-24","summary":"Les demandes de facturation refusées ou sans réponse sont relancées automatiquement ; les commandes en retard sont signalées.","tag":null,"changes":[{"kind":"evolution","title":"Mise en file et relance toutes les cinq minutes des demandes de facturation refusées ou sans réponse","ticket":"CMD-142","evidence":"CHANGELOG.md"},{"kind":"evolution","title":"Signalement « en retard » deux jours ouvrés après la date promise","ticket":"CMD-138","evidence":"CHANGELOG.md"},{"kind":"fix","title":"Une réception partielle ne clôture plus la commande","ticket":"CMD-151","evidence":"CHANGELOG.md"},{"kind":"technical","title":"Passage à Node.js 22","ticket":null,"evidence":"CHANGELOG.md"}],"environments":[{"environment":"recette","status":"observed","planned_on":null,"observed_on":"2026-11-25","note":"Déploiement déclaré le 2026-11-24 dans le journal des versions ; version 2.4.0 relevée sur /health le 2026-11-25 (relevé du runbook).","evidence":"docs/RUNBOOK.md"},{"environment":"production","status":"observed","planned_on":null,"observed_on":"2026-12-02","note":"Déploiement déclaré le 2026-12-01 dans le journal des versions ; version 2.4.0 relevée sur /health le 2026-12-02 (relevé du runbook).","evidence":"docs/RUNBOOK.md"}],"impacts":["Vérifier que la file de relance est vide après la mise en production (GET /health, champ billingQueue)."],"evidence":"CHANGELOG.md"},{"id":"version-2-3-0","version":"2.3.0","title":"Prise en compte des fournisseurs suspendus","kind":"release","status":"documented","documented_on":"2026-10-13","summary":"Un fournisseur suspendu dans Application A bloque les nouvelles commandes ; la liste des commandes se filtre par fournisseur.","tag":null,"changes":[{"kind":"evolution","title":"Un fournisseur passé à « suspendu » dans Application A bloque la création de nouvelles commandes","ticket":"CMD-120","evidence":"CHANGELOG.md"},{"kind":"evolution","title":"Filtre de la liste des commandes par fournisseur","ticket":"CMD-117","evidence":"CHANGELOG.md"},{"kind":"fix","title":"La date promise est reprise lors de la modification d’une ligne","ticket":"CMD-125","evidence":"CHANGELOG.md"}],"environments":[{"environment":"recette","status":"declared","planned_on":null,"observed_on":null,"note":"Déploiement déclaré le 2026-10-13 par l’Équipe B dans le journal des versions.","evidence":"CHANGELOG.md"},{"environment":"production","status":"declared","planned_on":null,"observed_on":null,"note":"Déploiement déclaré le 2026-10-20 par l’Équipe B dans le journal des versions.","evidence":"CHANGELOG.md"}],"impacts":["Aucune action d’exploitation particulière."],"evidence":"CHANGELOG.md"}],"links":[],"notes":[{"title":"Jeu de démonstration","detail":"Application fictive : les hôtes sont en example.invalid et ne désignent aucune infrastructure. Les dates de déploiement sont déclarées dans le journal des versions, sans observation indépendante","evidence":"README.md"},{"title":"Aucun tag de livraison","detail":"Le dépôt d’essai ne porte pas de tag Git pour les versions 2.3.0 et 2.4.0","evidence":"CHANGELOG.md"}],"sources":[{"path":"package.json","sha256":"d6833319338e23be0c886325d337041b2209ad95efd6399a1ae9ed473d4f53f7"},{"path":"README.md","sha256":"3cf21d5e40c0aa65cb04e1f5b2e34fed7eaf439340f49fa99cf9dc8a3428958a"},{"path":"CHANGELOG.md","sha256":"5e6a02e1c65a45e797006d5fb68dbc66adeb0d111ea146f9307ba980cbf794de"},{"path":"src/server.js","sha256":"a088aa0f90818f79267e2a4e7dbc0e07e8686fd3bda2e3b7e09244336fb2924f"},{"path":"src/billing-client.js","sha256":"13e8d78328f2e183c4ca9aa628e0003b3e4eeeb22959bd9ed95cfffcd000afff"},{"path":"config/environments.json","sha256":"c81f44174bd212d1066423341fd7a538a43bc6a3ec23a9ec1ffa54513530139e"},{"path":"docs/RUNBOOK.md","sha256":"aeb4b8fed756090c4c838227a8eeed69144cf089e6b320f6c2c974dba4b6a470"}]},"versions":[{"version":"2.4.0","specifications":[],"deployments":[],"release":{"id":"version-2-4-0","version":"2.4.0","title":"Relance des demandes de facturation et alerte sur les retards","kind":"release","status":"documented","documented_on":"2026-11-24","summary":"Les demandes de facturation refusées ou sans réponse sont relancées automatiquement ; les commandes en retard sont signalées.","tag":null,"changes":[{"kind":"evolution","title":"Mise en file et relance toutes les cinq minutes des demandes de facturation refusées ou sans réponse","ticket":"CMD-142","evidence":"CHANGELOG.md"},{"kind":"evolution","title":"Signalement « en retard » deux jours ouvrés après la date promise","ticket":"CMD-138","evidence":"CHANGELOG.md"},{"kind":"fix","title":"Une réception partielle ne clôture plus la commande","ticket":"CMD-151","evidence":"CHANGELOG.md"},{"kind":"technical","title":"Passage à Node.js 22","ticket":null,"evidence":"CHANGELOG.md"}],"environments":[{"environment":"recette","status":"observed","planned_on":null,"observed_on":"2026-11-25","note":"Déploiement déclaré le 2026-11-24 dans le journal des versions ; version 2.4.0 relevée sur /health le 2026-11-25 (relevé du runbook).","evidence":"docs/RUNBOOK.md"},{"environment":"production","status":"observed","planned_on":null,"observed_on":"2026-12-02","note":"Déploiement déclaré le 2026-12-01 dans le journal des versions ; version 2.4.0 relevée sur /health le 2026-12-02 (relevé du runbook).","evidence":"docs/RUNBOOK.md"}],"impacts":["Vérifier que la file de relance est vide après la mise en production (GET /health, champ billingQueue)."],"evidence":"CHANGELOG.md"}},{"version":"2.3.0","specifications":[],"deployments":[],"release":{"id":"version-2-3-0","version":"2.3.0","title":"Prise en compte des fournisseurs suspendus","kind":"release","status":"documented","documented_on":"2026-10-13","summary":"Un fournisseur suspendu dans Application A bloque les nouvelles commandes ; la liste des commandes se filtre par fournisseur.","tag":null,"changes":[{"kind":"evolution","title":"Un fournisseur passé à « suspendu » dans Application A bloque la création de nouvelles commandes","ticket":"CMD-120","evidence":"CHANGELOG.md"},{"kind":"evolution","title":"Filtre de la liste des commandes par fournisseur","ticket":"CMD-117","evidence":"CHANGELOG.md"},{"kind":"fix","title":"La date promise est reprise lors de la modification d’une ligne","ticket":"CMD-125","evidence":"CHANGELOG.md"}],"environments":[{"environment":"recette","status":"declared","planned_on":null,"observed_on":null,"note":"Déploiement déclaré le 2026-10-13 par l’Équipe B dans le journal des versions.","evidence":"CHANGELOG.md"},{"environment":"production","status":"declared","planned_on":null,"observed_on":null,"note":"Déploiement déclaré le 2026-10-20 par l’Équipe B dans le journal des versions.","evidence":"CHANGELOG.md"}],"impacts":["Aucune action d’exploitation particulière."],"evidence":"CHANGELOG.md"}}],"environments":[{"id":"recette","name":"Recette","url":"https://commandes-recette.example.invalid/","observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"},{"id":"production","name":"Production","url":"https://commandes.example.invalid/","observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"}],"hosts":[{"name":"app-b-rec-01.example.invalid","environment":"recette","role":"Serveur applicatif","components":["api","relance-facturation"],"observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"},{"name":"app-b-prd-01.example.invalid","environment":"production","role":"Serveur applicatif","components":["api","relance-facturation"],"observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"},{"name":"app-b-prd-02.example.invalid","environment":"production","role":"Serveur applicatif","components":["api","relance-facturation"],"observed_on":"2026-11-26","evidence":"docs/RUNBOOK.md"}],"components":[{"id":"api","name":"API et portail de suivi","kind":"Service web","description":"Sert le suivi des commandes, les réceptions et l’entrée des fournisseurs.","evidence":"src/server.js"},{"id":"relance-facturation","name":"File de relance des demandes de facturation","kind":"Traitement périodique","description":"Relance toutes les cinq minutes les demandes de facturation refusées ou sans réponse d’Application C.","evidence":"src/billing-client.js"}],"monitoring":null,"links":[],"deployments":[],"delivery_note":"Les versions documentées ne constituent pas une preuve de déploiement.","warnings":[],"provenance":[{"path":"doc/_meta/application-portal.json","sha256":"80f5947c75e5142e791fd130ea9cc58da5679a5b7797d859a7117e0c13536d5d"},{"path":"doc/architecture/boundary.yaml","sha256":"ce6062d092116932819834189883f3cff4bde992840d17e3cbc0e39db8064f53"},{"path":"doc/_meta/app-profile.yaml","sha256":"4ba142a6a09e03449cc7dcaff31f13024c7d47f904538b5dc324895f12a0339d"},{"path":"doc/application-state.json","sha256":"78d26f934866aedede0364667c57a9b4de9ee4fb1ab5040c5991434db1d4b03f"},{"path":"package.json","sha256":"d6833319338e23be0c886325d337041b2209ad95efd6399a1ae9ed473d4f53f7"},{"path":"README.md","sha256":"3cf21d5e40c0aa65cb04e1f5b2e34fed7eaf439340f49fa99cf9dc8a3428958a"},{"path":"CHANGELOG.md","sha256":"5e6a02e1c65a45e797006d5fb68dbc66adeb0d111ea146f9307ba980cbf794de"},{"path":"src/server.js","sha256":"a088aa0f90818f79267e2a4e7dbc0e07e8686fd3bda2e3b7e09244336fb2924f"},{"path":"src/billing-client.js","sha256":"13e8d78328f2e183c4ca9aa628e0003b3e4eeeb22959bd9ed95cfffcd000afff"},{"path":"config/environments.json","sha256":"c81f44174bd212d1066423341fd7a538a43bc6a3ec23a9ec1ffa54513530139e"},{"path":"docs/RUNBOOK.md","sha256":"aeb4b8fed756090c4c838227a8eeed69144cf089e6b320f6c2c974dba4b6a470"},{"path":"doc/application.json","sha256":"7f8072189812b8d55edfe7269f6c5e1dbe0646dc055d2e4561f01831737bad7f"},{"path":".github/workflows/ci.yml","sha256":"897927bdec520181dd7109cd7d1cfcaf259a31943fe116ebf198f06dcad7110e"},{"path":"src/suppliers.js","sha256":"1b61bf569c25839a2779bbb53e8bdc01b2c5f1cf5be4ecc2f8c52984879d9efd"},{"path":"docs/MODES-DEGRADES.md","sha256":"e0174f342af27134dadf03334d422a82d521605a9be3b4c5f257d17554f1c408"},{"path":"doc/service.json","sha256":"162d28cf0983fb52a5477749dd193667fb243ded5b67feb2563819c86d2dd46c"},{"path":"doc/project/features/demande-facturation/README.md","sha256":"cd2466917bb6d0b928a48d12cbc1cf0942cfe52f45aed87e6bd27e906a9c6054"},{"path":"doc/project/features/README.md","sha256":"e0c7ae40431e37311dfdb4466453ef276b081392781e930c8d61fbe4e9ba9f32"},{"path":"doc/project/features/reception-livraisons/README.md","sha256":"1afdbfc59bf491df4453deaad3d1da9293bcf40373d520f265a748116d38d1d6"},{"path":"doc/project/features/suivi-commandes/README.md","sha256":"d25cc41798da19f6d7957ecea50b008b749199ecc321f295ac69f8eabc8d992d"},{"path":"doc/project/features/synchronisation-fournisseurs/README.md","sha256":"56be860a71ce44e8bdca5bb6671c745aca398accb314744e37e498f3088d24be"},{"path":"doc/_meta/ecosystem-map.yaml","sha256":"90709523627e0a851a41949552640fdb7197134eca78f17613fe411222582bf9"}]}</script><script>// Static application catalogue. One projection of the local core; no network calls.
+const DATA = JSON.parse(document.querySelector('#portal-data').textContent);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url = v => { try { const u = new URL(v); return u.protocol === 'https:' && !u.username && !u.password ? u.href : null; } catch { return null; } };
+const date = v => v && Number.isFinite(Date.parse(v)) ? new Intl.DateTimeFormat('fr-FR', {dateStyle:'medium', timeZone:'UTC'}).format(new Date(v)) : 'Date non renseignée';
+const docUrl = p => p && DATA.identity.repository_url && DATA.identity.ref ? DATA.identity.repository_url.replace(/\/$/, '') + '/blob/' + encodeURIComponent(DATA.identity.ref) + '/' + p.split('/').map(encodeURIComponent).join('/') : null;
+const link = (href, label, cls = '') => url(href) ? `<a class="${cls}" href="${esc(url(href))}" target="_blank" rel="noopener noreferrer">${label} ↗</a>` : `<span class="${cls} muted">${label} · lien non renseigné</span>`;
+const proof = p => p ? `<small class="proof" title="${esc(p)}">${link(docUrl(p), 'Source')}</small>` : '<small>Source non renseignée</small>';
+const empty = text => `<p class="empty">${esc(text)}</p>`;
+const names = {home:'Vue d’ensemble', service:'Contrat de service', operations:'Environnements', releases:'Livraisons', architecture:'Architecture & stack', ecosystem:'Interfaces', features:'Fonctionnalités', docs:'Documentation', identity:'Fiche de référence'};
+const APP = DATA.application_state;
+const releasesData = [...(APP?.releases || [])].sort((a,b) => Number(a.kind==='candidate')-Number(b.kind==='candidate') || (b.documented_on || '').localeCompare(a.documented_on || '') || b.version.localeCompare(a.version,undefined,{numeric:true}));
+const changeNames = {evolution:'Évolutions',fix:'Corrections',technical:'Technique'};
+const kindNames = {release:'Livraison',hotfix:'Correctif',candidate:'En préparation'};
+const scopeNames = {repository:'Déclaration du dépôt',runtime:'Observation d’environnement',documented:'Documentation'};
+let releaseFilter='all';
+const root = document.querySelector('#app');
+let page = 'home', domain = 'Toutes', environment = DATA.environments[0]?.id || '', query = '', dialogTrigger;
+const domains = [...new Set(DATA.features.map(f => f.domain))];
+const button = (p, label) => `<button class="textbtn" data-page="${p}">${label} ↗</button>`;
+const S = DATA.service;
+const levelName = n => n ? `${n} · ${S.level_names[n]}` : 'aucun';
+const tone = {conforme:'ok', sous_derogation:'warn', non_conforme:'ko', non_renseigne:'ko'};
+// The contract's support channel: an issue in the repository, pre-filled.
+function reportLink(topic, cls = 'btn') {
+  if (!DATA.support) return '';
+  const body = `Page ou document : ${topic}\n\nCe qui est faux ou manquant :\n\nGravité (bloquante, majeure ou mineure) :\n`;
+  return link(`${DATA.support.new_issue_url}?title=${encodeURIComponent('[Corpus] ' + topic)}&body=${encodeURIComponent(body)}`, 'Signaler une erreur', cls);
+}
+const declared = (v, missing = 'Non renseigné') => v === null || v === undefined ? `<span class="unknown">${esc(missing)}</span>` : esc(v);
+function serviceLevels() {
+  const r = S.required;
+  return `<div class="service-levels"><div><span class="label">Niveau exigé</span><strong>${esc(levelName(r.level))}</strong>${r.provisional ? '<small>Provisoire : forte évolution non renseignée</small>' : ''}${r.waiver ? `<small>Dérogation jusqu’au ${date(r.waiver.until)}</small>` : ''}</div><div><span class="label">Niveau atteint</span><strong>${esc(levelName(S.reached))}</strong></div><div><span class="label">Conformité</span><span class="pill ${tone[S.conformity]}">${esc(S.conformity_label)}</span></div></div>`;
+}
+function serviceMissing() {
+  if (!S.missing.length) return S.reached >= 3 ? '<p class="service-note">Le corpus atteint le plus haut niveau du contrat.</p>' : '';
+  return `<div class="service-missing"><strong>Pour atteindre le niveau ${esc(levelName(S.target))}</strong><ul>${S.missing.map(c => `<li>${esc(c.label)}${c.gaps.length ? `<small>${c.gaps.map(esc).join(' · ')}</small>` : ''}</li>`).join('')}</ul></div>`;
+}
+function serviceFacts() {
+  const d = S.declared, owner = d?.owner || {};
+  const rows = [
+    ['Équipe propriétaire', declared(owner.team)],
+    ['Contact', owner.contact && url(owner.contact) ? link(owner.contact, 'Canal de l’équipe') : declared(owner.contact)],
+    ['Astreinte', declared(d?.on_call)],
+    ['Criticité', declared(d?.criticality)],
+    ['Forte évolution', d?.strong_evolution === true ? 'Oui' : d?.strong_evolution === false ? 'Non' : declared(null)],
+    ['Identifiant SI', declared(d?.it_id)],
+    ['Serveur MCP', declared(d?.mcp_server, 'Pas encore exposé')],
+    ['Classification par défaut', declared(d?.default_classification)],
+    ['Dernière revue', S.review ? `${S.review.last ? date(S.review.last) : '<span class="unknown">Jamais</span>'}${S.review.overdue ? ' <span class="pill warn">Revue en retard</span>' : ''}` : declared(null)],
+  ];
+  return `<dl class="service-facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+}
+function serviceSummary() {
+  return panel('Service', S.present ? 'Ce que l’équipe propriétaire s’engage à fournir avec ce corpus' : 'Fiche de service non renseignée : l’équipe propriétaire peut la créer avec l’agent Corpus', serviceLevels() + serviceMissing(), button('service', 'Contrat de service'));
+}
+const percent = (a, b) => b ? `${Math.round(100 * a / b)} %` : 'Non mesurable';
+function indicatorTable() {
+  const I = DATA.indicators, f = I.freshness, t = I.traceability, x = I.forbidden_data;
+  const rows = [
+    ['Conformité', 'Niveau atteint face au niveau exigé', `<span class="pill ${tone[S.conformity]}">${esc(S.conformity_label)}</span>`],
+    ['Fraîcheur', `Documents validés il y a plus de ${Math.round(f.max_days / 30.5)} mois`, f.dated ? `${f.older_than_max} sur ${f.dated} documents datés${f.documents > f.dated ? ` · ${f.documents - f.dated} sans date` : ''}` : '<span class="unknown">Aucun document daté</span>'],
+    ['Traçabilité', 'Affirmations de la fiche applicative qui citent leurs sources (cible 95 %)', t ? `${percent(t.sourced, t.claims)} · ${t.sourced} sur ${t.claims}` : '<span class="unknown">Fiche applicative absente</span>'],
+    ['Données interdites', 'Secrets possibles détectés dans le corpus (cible 0)', x.detections ? `<span class="pill ko">${x.detections} détection(s)</span>` : `<span class="pill ok">0</span> <small>${x.scanned} fichiers lus</small>`],
+    ['Signalements', 'Erreurs et manques signalés par les lecteurs', DATA.support ? link(`${DATA.support.issues_url}?q=${encodeURIComponent('is:issue is:open "[Corpus]" in:title')}`, 'Signalements ouverts') : '<span class="unknown">Dépôt non renseigné</span>'],
+    ['Usage', 'Lectures par équipe et par domaine', '<span class="unknown">Mesuré par la passerelle MCP, hors du dépôt</span>'],
+  ];
+  return `<div class="table-wrap"><table><thead><tr><th scope="col">Indicateur</th><th scope="col">Ce qu’il mesure</th><th scope="col">Valeur</th></tr></thead><tbody>${rows.map(([a, b, c]) => `<tr><td><strong>${a}</strong></td><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function servicePage() {
+  const states = {active:'en cours', expiree:'expirée', a_venir:'à venir'};
+  const waivers = S.waivers.length ? `<ul class="service-list">${S.waivers.map(w => `<li><strong>${esc(w.subject === 'niveau' ? 'Niveau exigé ramené à ' + levelName(w.level) : w.subject)}</strong> · ${esc(w.reason)}<small>Accordée par ${esc(w.granted_by)} le ${date(w.granted_on)}, jusqu’au ${date(w.until)} · ${esc(w.reference)} · ${states[w.state]}</small></li>`).join('')}</ul>` : empty('Aucune dérogation.');
+  const targets = S.custom_targets.length ? `<ul class="service-list">${S.custom_targets.map(t => `<li><strong>${esc(t.engagement)}</strong> · ${esc(t.target)}<small>${esc(t.reason)}</small></li>`).join('')}</ul>` : empty('Aucune cible particulière.');
+  const checks = `<ul class="service-checks">${S.checks.map(c => `<li class="${c.pending ? 'pending' : c.ok ? 'ok' : 'ko'}"><span class="label">Niveau ${c.level} · ${c.pending ? 'à venir' : c.ok ? 'atteint' : 'manquant'}</span>${esc(c.label)}${(!c.ok || c.pending) && c.gaps.length ? `<small>${c.gaps.map(esc).join(' · ')}</small>` : ''}</li>`).join('')}</ul>`;
+  return hero('Contrat de service', S.present ? 'Les engagements de l’équipe propriétaire sur ce corpus, et ce qu’ils donnent aujourd’hui.' : 'Ce corpus n’a pas encore de fiche de service : l’équipe propriétaire peut la créer avec l’agent Corpus.') +
+    panel('Fiche de service', S.present ? 'Déclarée par l’équipe propriétaire' : 'Non renseignée', serviceLevels() + serviceFacts() + (S.present ? `<p class="service-note">${link(docUrl('doc/service.json'), 'Lire la fiche dans le dépôt')}</p>` : ''), reportLink('Fiche de service', 'textbtn')) +
+    panel('Niveaux du contrat', 'Chaque niveau inclut le précédent', serviceMissing() + checks) +
+    panel('Indicateurs', `Calculés à partir du dépôt le ${date(DATA.generated_at)}`, indicatorTable()) +
+    `<div class="overview-grid">${panel('Dérogations', 'Limitées dans le temps', waivers)}${panel('Cibles particulières', 'Écarts motivés aux cibles par défaut', targets)}</div>` +
+    (DATA.restricted_hidden ? `<p class="reading-note">${DATA.restricted_hidden} document(s) restreint(s) ne sont pas affichés sur ce portail.</p>` : '');
+}
+const featureCards = items => items.map(f => `<button class="feature" data-feature="${esc(f.id)}"><span class="number">${esc(f.domain)}</span><h2>${esc(f.title)}</h2><p>${esc(f.description || f.path)}</p><span class="arrow">Ouvrir la fiche ↗</span></button>`).join('') || empty('Aucune fonctionnalité documentée.');
+function featuresPreview() {
+  const n = DATA.features.length, s = n > 1 ? 's' : '';
+  return panel('Fonctionnalités', `${n} fonctionnalité${s} documentée${s} : ce à quoi répond l’application`, `<div class="cards service-cards">${featureCards(DATA.features.slice(0, 6))}</div>`, button('features', 'Toutes les fonctionnalités'));
+}
+function hero(title, subtitle, eyebrow = DATA.identity.eyebrow) {
+  return `<header class="hero"><div class="eyebrow">${esc(eyebrow)}</div><h1 id="page-title" tabindex="-1">${esc(title)}</h1><p>${esc(subtitle)}</p></header>`;
+}
+function panel(title, subtitle, body, action = '') {
+  return `<section class="panel"><div class="panelhead"><div><h2>${title}</h2><p>${subtitle}</p></div>${action}</div>${body}</section>`;
+}
+function graph(all = false) {
+  const peers = DATA.systems.filter(s => !s.interfaces.length);
+  const inbound = DATA.systems.filter(s => s.interfaces.some(e => e.direction === 'inbound'));
+  const outbound = DATA.systems.filter(s => s.interfaces.length && !inbound.includes(s));
+  const left = all ? inbound : inbound.slice(0, 4), right = all ? outbound : outbound.slice(0, 4);
+  const h = Math.max(240, Math.max(left.length, right.length) * 62 + 30), mid = h / 2;
+  const column = (items, x) => items.map((s, i) => {
+    const y = 16 + i * 62, isLeft = x < 200;
+    const hasIn = s.interfaces.some(e => e.direction === 'inbound');
+    const hasOut = s.interfaces.some(e => e.direction === 'outbound');
+    const start = (isLeft ? hasOut : hasIn) ? ' marker-start="url(#arrowhead)"' : '';
+    const end = (isLeft ? hasIn : hasOut) ? ' marker-end="url(#arrowhead)"' : '';
+    return `<path class="edge" d="M${isLeft ? x + 150 : 400} ${isLeft ? y + 23 : mid} C220 ${isLeft ? y + 23 : mid},445 ${isLeft ? mid : y + 23},${isLeft ? 265 : x} ${isLeft ? mid : y + 23}"${start}${end}/>
+      <g class="node" role="button" tabindex="0" aria-label="Voir ${esc(s.name)}" data-system="${esc(s.id)}" transform="translate(${x} ${y})"><rect width="150" height="46" rx="9"/><text x="10" y="20">${esc(s.name.length > 22 ? s.name.slice(0, 21) + '…' : s.name)}</text><text x="10" y="35" class="subtext">${s.interfaces.length} flux documenté(s)</text></g>`;
+  }).join('');
+  return `<div class="graph"><svg viewBox="0 0 665 ${h}" role="group" aria-label="Carte des échanges applicatifs"><defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#527565"/></marker></defs>${column(left, 18)}${column(right, 497)}<g class="core" transform="translate(265 ${mid - 40})"><rect width="135" height="80" rx="14"/><text x="67" y="35" text-anchor="middle">${esc(DATA.identity.name.slice(0, 20))}</text><text x="67" y="55" text-anchor="middle" class="subtext">APPLICATION</text></g></svg></div>
+    <p class="graphnote">${all ? 'Vue complète' : `Synthèse : ${left.length + right.length} systèmes sur ${inbound.length + outbound.length} avec interfaces`} · Flèches = sens documenté, pas disponibilité.</p>
+    <div class="peer-list"><strong>Voisins sans interface documentée</strong><p>Aucun sens d’échange n’est déduit de la seule présence d’un dépôt.</p>${(all ? peers : peers.slice(0, 4)).map(s => `<button class="chip" data-system="${esc(s.id)}">${esc(s.name)}</button>`).join('') || empty('Aucun voisin supplémentaire référencé.')}${!all && peers.length > 4 ? `<p>${peers.length} voisins au total dans la vue complète.</p>` : ''}</div>`;
+}
+function identityHome() {
+  if (!DATA.application_card) return hero('Fiche de référence','Fiche non renseignée.') + empty('Aucune fiche canonique dans ce dépôt.');
+  const {data:card,section_labels:sectionLabels,status_labels:labels} = DATA.application_card;
+  const cardSources = ids => ids.map(id => {
+    const s=card.sources.find(source=>source.id===id);
+    return s ? `<li>${link(docUrl(s.path),esc(s.path))}<small>${esc(s.scope)} · ${date(s.dated_on)}</small></li>` : '';
+  }).join('');
+  const sections=Object.entries(sectionLabels).map(([id,title])=>{
+    const s=card.sections[id];
+    const capabilities=id==='capabilities' ? `<ul class="identity-capabilities">${card.capabilities.map(c=>`<li>${link(docUrl(c.detail),esc(c.summary))}${c.conditions.length ? `<p>${c.conditions.map(esc).join(' · ')}</p>` : ''}</li>`).join('')}</ul>` : '';
+    return `<article class="identity-section" id="identity-${id}"><div class="identity-heading"><h2>${esc(title)}</h2><span class="pill">${esc(labels[s.status])}</span></div><p>${esc(s.summary)}</p>${capabilities}<ul class="identity-links">${s.links.map(l=>`<li>${link(docUrl(l.path),esc(l.label))}</li>`).join('')}</ul>${s.gaps.length ? `<div class="identity-gaps"><strong>À préciser</strong><ul>${s.gaps.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}<details class="identity-sources"><summary>Sources documentées</summary><ul>${cardSources(s.source_ids)}</ul></details></article>`;
+  }).join('');
+  return hero(card.application.name,card.sections.identity.summary,'Fiche d’identité · '+card.application.id) +
+    `<div class="identity-context"><p>${esc(card.snapshot.note)}</p>${link(docUrl('doc/application.json'),'Lire la fiche structurée')} · ${link(docUrl('doc/APPLICATION.md'),'Lire la fiche dans le dépôt')}</div><div class="identity-grid">${sections}</div>` +
+    panel('Explorer les échanges', 'Accéder aux applications voisines et aux interfaces documentées', graph(),button('ecosystem','Tout explorer'));
+}
+const componentName = id => DATA.components.find(c=>c.id===id)?.name || id;
+const envName = id => DATA.environments.find(e=>e.id===id)?.name || id;
+function observationCell(id) {
+  const all=(APP?.version_observations || []).filter(o=>o.environment===id).sort((a,b)=>b.observed_on.localeCompare(a.observed_on));
+  const observations=all.filter((o,i)=>all.findIndex(v=>v.component===o.component)===i);
+  return observations.length ? observations.map(o=>`<strong class="mono">${esc(o.version)}</strong><small>${esc(componentName(o.component))} · ${date(o.observed_on)}</small>${proof(o.evidence)}`).join('') : '<span class="unknown">Non renseignée</span>';
+}
+function environmentTable() {
+  if (!DATA.environments.length) return empty('Aucun environnement référencé.');
+  return `<div class="table-wrap"><table class="environment-table"><thead><tr><th scope="col">Environnement</th><th scope="col">Dernière version observée</th><th scope="col">Hosts référencés</th></tr></thead><tbody>${DATA.environments.map(e=>{
+    const hosts=DATA.hosts.filter(h=>h.environment===e.id);
+    return `<tr><td><button class="env-link" data-env="${esc(e.id)}">${esc(e.name)} <span aria-hidden="true">→</span></button>${e.url?link(e.url,'Ouvrir l’application'):''}</td><td>${observationCell(e.id)}</td><td>${hosts.slice(0,2).map(h=>`<span class="host mono">${esc(h.name)}</span>`).join('') || '<span class="unknown">Non renseignés</span>'}${hosts.length>2?`<button class="textbtn more-hosts" data-env="${esc(e.id)}">Voir les ${hosts.length} hosts →</button>`:''}<small>Inventaire : ${date(e.observed_on)}</small></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function stackPreview() {
+  return `<dl class="stack-list">${(APP?.technologies || []).slice(0,6).map(t=>`<div><dt>${esc(t.name)}<small>${esc(t.layer)}</small></dt><dd>${t.version?`<span class="mono">${esc(t.version)}</span>`:'<span class="unknown">À préciser</span>'}</dd></div>`).join('')}</dl>${APP?.technologies.length?'':empty('Stack non renseignée.')}<p class="section-foot">Versions issues du dépôt et de la documentation.</p>`;
+}
+function releaseRows(items) {
+  return items.map(r=>`<article class="release-row"><div class="release-number"><button class="release-link mono" data-release="${esc(r.id)}">${esc(r.version)} <span aria-hidden="true">↗</span></button><span class="pill ${r.kind==='candidate'?'neutral':''}">${esc(kindNames[r.kind])}</span></div><div class="release-copy"><h3><button data-release="${esc(r.id)}">${esc(r.title)}</button></h3><p>${esc(r.summary)}</p><div class="release-meta"><span>${r.changes.length} changement${r.changes.length>1?'s':''}</span><span>Fiche : ${date(r.documented_on)}</span>${r.environments.length ? r.environments.map(e=>`<span>${esc(envName(e.environment))} · ${e.status==='observed'?'observé le '+date(e.observed_on):e.status==='planned'?'prévu le '+date(e.planned_on):'déploiement '+(e.status==='declared'?'déclaré':'non établi')}</span>`).join('') : '<span>Déploiement non renseigné</span>'}</div></div><button class="release-open" data-release="${esc(r.id)}" aria-label="Détail de la livraison ${esc(r.version)}">→</button></article>`).join('') || empty('Aucun dossier de livraison renseigné.');
+}
+function home() {
+  const card=DATA.application_card?.data;
+  const access=[...(APP?.links || []),...DATA.links].filter((l,i,a)=>a.findIndex(x=>x.url===l.url)===i);
+  // The state marks a version it could not establish with "unknown": a gap, not a version.
+  const declaredVersion=String(APP?.repository?.version ?? '').trim();
+  const repoVersion=declaredVersion && !['unknown','null','~'].includes(declaredVersion.toLowerCase()) ? declaredVersion : null;
+  return `<div class="overview-heading">${hero(DATA.identity.name,DATA.identity.description,'Référentiel applicatif')}<div class="repo-version"><span class="label">Version du dépôt</span>${repoVersion ? `<strong class="mono">${esc(repoVersion)}</strong><small>Déclarée dans le code exporté</small>` : '<strong class="unknown">Non renseignée</strong>'}${proof(APP?.repository.evidence)}</div></div>
+    <div class="overview-actions">${DATA.identity.repository_url?link(DATA.identity.repository_url,'Dépôt source','btn'):''}${card?button('identity','Fiche de référence'):''}<span class="context-label">${esc(card?.application.id || DATA.identity.name)} · Informations de référence</span>${reportLink('Vue d’ensemble')}</div>
+    ${serviceSummary()}${featuresPreview()}
+    <div class="overview-grid">${panel('Environnements','Versions observées et points d’hébergement',environmentTable(),button('operations','Tous les hosts'))}${panel('Stack technique','Les principales technologies de l’application',stackPreview(),button('architecture','Détail'))}</div>
+    <div class="overview-grid">${panel('Derniers dossiers de livraison','Changelog, impacts et déploiements par version',releaseRows(releasesData.slice(0,3)),button('releases','Tout consulter'))}${panel('Accès utiles','Les points d’entrée documentés',`<div class="access">${access.map(l=>`<div>${link(l.url,esc(l.label))}${proof(l.evidence)}</div>`).join('')}${link(docUrl('doc/APPLICATION.md'),'Fiche de l’application')}${APP?link(docUrl('doc/ETAT-APPLICATIF.md'),'État applicatif dans le dépôt'):''}</div><div class="reference-foot">${card?`${card.capabilities.length} capacités décrites dans la fiche de référence.`:''} ${button('features','Parcourir les fonctionnalités')}</div>`)}</div>`;
+}
+function ecosystem() {
+  return hero('Interfaces & applications liées', 'Les systèmes connectés, le sens des échanges et les contrats disponibles.') +
+    panel('Carte des échanges', 'Cliquer sur un système pour consulter ses sources', graph(true)) +
+    `<div class="cards section">${DATA.systems.map(s => `<button class="feature" data-system="${esc(s.id)}"><span class="number">${s.interfaces.length} INTERFACE(S)</span><h2>${esc(s.name)}</h2><p>${esc(s.description)}</p><span class="arrow">Explorer ↗</span></button>`).join('') || empty('Écosystème non renseigné.')}</div>`;
+}
+function operations() {
+  const env = DATA.environments.find(e => e.id === environment), hosts = DATA.hosts.filter(h => h.environment === environment);
+  return hero('Environnements & hosts','Les points d’hébergement et les versions identifiées pour chaque environnement.') +
+    `<div class="tabs" aria-label="Environnement">${DATA.environments.map(e=>`<button class="chip ${e.id===environment?'active':''}" data-env="${esc(e.id)}" aria-pressed="${e.id===environment}">${esc(e.name)} <span class="tab-count">${DATA.hosts.filter(h=>h.environment===e.id).length}</span></button>`).join('')}</div>
+    <div class="environment-summary"><div><span class="label">${esc(env?.name || 'Environnement')}</span><h2>Version observée</h2>${observationCell(environment)}</div><div><span class="label">Inventaire documenté</span><strong>${date(env?.observed_on)}</strong>${proof(env?.evidence)}</div><div><span class="label">Accès applicatif</span>${env?.url?link(env.url,'Ouvrir l’application','btn'):'<p class="unknown">URL non renseignée</p>'}</div></div>` +
+    panel('Hosts',`${hosts.length} host${hosts.length>1?'s':''} référencé${hosts.length>1?'s':''} · ${env?.name || 'Environnement non renseigné'}`,`<div class="table-wrap"><table><thead><tr><th scope="col">Nom d’hôte</th><th scope="col">Rôle</th><th scope="col">Composants</th><th scope="col">Observation</th></tr></thead><tbody>${hosts.map(h=>`<tr><td class="mono"><strong>${esc(h.name)}</strong></td><td>${esc(h.role || 'Non renseigné')}</td><td>${(h.components || []).map(id=>esc(componentName(id))).join(', ') || 'Non renseignés'}</td><td>${date(h.observed_on)}${proof(h.evidence)}</td></tr>`).join('')}</tbody></table>${hosts.length?'':empty('Aucun host renseigné pour cet environnement.')}</div>`) +
+    `<p class="reading-note">Les dates indiquent les observations conservées dans le corpus. Une adresse répertoriée ne confirme pas sa disponibilité actuelle.</p>`;
+}
+function architecture() {
+  return hero('Architecture & stack','Les composants de l’application et les technologies qui les supportent.')+
+    panel('Stack technique','Version, périmètre et source de chaque technologie',`<div class="table-wrap"><table><thead><tr><th scope="col">Technologie</th><th scope="col">Version</th><th scope="col">Usage</th><th scope="col">Périmètre</th><th scope="col">Référence</th></tr></thead><tbody>${(APP?.technologies || []).map(t=>`<tr><td><strong>${esc(t.name)}</strong></td><td class="mono">${esc(t.version || 'Non renseignée')}</td><td>${esc(t.layer)}<small>${t.components.map(id=>esc(componentName(id))).join(', ')}</small></td><td>${esc(scopeNames[t.scope])}${t.observed_on?`<small>${date(t.observed_on)}</small>`:''}</td><td>${proof(t.evidence)}</td></tr>`).join('')}</tbody></table>${APP?.technologies.length?'':empty('Stack non renseignée.')}</div>`)+
+    panel('Composants applicatifs','Les unités décrites dans le corpus',`<div class="arch-flow">${DATA.components.map(c=>`<article class="arch-block"><span class="label">${esc(c.kind || 'Composant')}</span><h3>${esc(c.name)}</h3><p>${esc(c.description || 'Description non renseignée')}</p>${proof(c.evidence)}</article>`).join('') || empty('Composants non renseignés.')}</div>`)+
+    (APP?.notes.length?`<details class="panel source-details"><summary>Points à préciser dans les sources · ${APP.notes.length}</summary><div class="detail-notes">${APP.notes.map(n=>`<article><h3>${esc(n.title)}</h3><p>${esc(n.detail)}</p>${proof(n.evidence)}</article>`).join('')}</div></details>`:'');
+}
+function features() {
+  const selected = DATA.features.filter(f => domain === 'Toutes' || f.domain === domain);
+  return hero('Fonctionnalités', 'Le périmètre métier de l’application, organisé par domaine.') +
+    `<div class="tabs" aria-label="Domaine fonctionnel">${['Toutes', ...domains].map(d => `<button class="chip ${d === domain ? 'active' : ''}" data-domain="${esc(d)}" aria-pressed="${d === domain}">${esc(d)}</button>`).join('')}</div>
+    <div class="cards">${featureCards(selected)}</div>`;
+}
+function releases() {
+  const items=releasesData.filter(r=>releaseFilter==='all' || (releaseFilter==='candidate'?r.kind==='candidate':r.kind!=='candidate'));
+  const remaining=DATA.versions.filter(v=>!releasesData.some(r=>r.version===v.version));
+  return hero('Livraisons','Le contenu des versions, les changements et leur parcours dans les environnements.')+
+    `<div class="tabs" aria-label="Type de livraison">${[['all','Toutes'],['release','Livraisons & correctifs'],['candidate','En préparation']].map(([id,label])=>`<button class="chip ${releaseFilter===id?'active':''}" data-release-filter="${id}" aria-pressed="${releaseFilter===id}">${label}</button>`).join('')}</div>`+
+    panel('Changelog par livraison',`${items.length} dossier${items.length>1?'s':''}`,releaseRows(items))+
+    (DATA.deployments.length?panel('Événements de déploiement','Historique des tentatives documentées',DATA.deployments.map(d=>`<article class="version"><h3>${esc(d.version)} · ${esc(d.environment)}</h3><p>${esc(d.status)} · ${esc(d.deployed_at || 'Date effective non renseignée')}</p><p>${esc(d.summary)}</p>${proof(d.evidence)}</article>`).join('')):'')+
+    (remaining.length?`<details class="panel source-details"><summary>Autres dossiers de version dans le corpus · ${remaining.length}</summary><p class="reading-note">Ces regroupements de spécifications n’établissent ni une livraison, ni un déploiement.</p>${remaining.map(v=>`<article class="version"><h3>${esc(v.version)}</h3><ul>${v.specifications.map(d=>`<li>${link(d.url,esc(d.title))}<small>${esc(d.ticket)} · ${date(d.date)}</small></li>`).join('')}</ul></article>`).join('')}</details>`:'');
+}
+function releaseDetail(id) {
+  const r=releasesData.find(r=>r.id===id); if(!r) return;
+  const envBody=r.environments.map(e=>`<div class="deployment-line"><strong>${esc(envName(e.environment))}</strong><div><span class="pill neutral">${e.status==='planned'?'Planifié':e.status==='observed'?'Observé':e.status==='declared'?'Déclaré':'Non établi'}</span><small>${e.planned_on?'Date prévue : '+date(e.planned_on):''}${e.observed_on?' · Observation : '+date(e.observed_on):''}</small><p>${esc(e.note)}</p>${proof(e.evidence)}</div></div>`).join('') || '<p class="unknown">Déploiements par environnement non renseignés.</p>';
+  showDialog(`${r.version} · ${r.title}`,`<div class="release-detail-meta"><span class="pill ${r.kind==='candidate'?'neutral':''}">${esc(kindNames[r.kind])}</span><span>Fiche : ${date(r.documented_on)}</span>${r.status==='review_required'?'<span>À confirmer</span>':''}</div><p class="release-summary">${esc(r.summary)}</p>${r.tag?`<p>Tag de livraison : <code>${esc(r.tag)}</code></p>`:''}<div class="detail-section"><h3>Changelog</h3>${Object.entries(changeNames).filter(([k])=>r.changes.some(c=>c.kind===k)).map(([k,label])=>`<h4>${label}</h4><ul class="changes">${r.changes.filter(c=>c.kind===k).map(c=>`<li>${c.ticket?`<span class="ticket mono">${esc(c.ticket)}</span>`:''}<span>${esc(c.title)}${proof(c.evidence)}</span></li>`).join('')}</ul>`).join('') || empty('Changements non renseignés.')}</div><div class="detail-section"><h3>Déploiements par environnement</h3>${envBody}</div><div class="detail-section"><h3>Impacts & consignes</h3>${r.impacts.length?`<ul>${r.impacts.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:empty('Impacts non renseignés.')}</div><div class="detail-source">${link(docUrl(r.evidence),'Consulter le document source','btn')}<small>${esc(r.evidence)}</small></div>`);
+}
+function documents() {
+  const q = query.trim().toLocaleLowerCase('fr');
+  const docs = DATA.documents.filter(d => !q || (d.title + ' ' + d.path).toLocaleLowerCase('fr').includes(q));
+  return hero('Documentation', 'Rechercher un document par son titre ou son chemin dans le dépôt.') +
+    panel('Documents de référence', `${docs.length} résultat(s) · les documents complets restent dans Git`,
+      docs.slice(0,100).map(d => `<div class="docrow">${link(d.url, esc(d.title))}<small>${esc(d.path)} · ${date(d.date)}</small></div>`).join('') +
+      (docs.length ? docs.length > 100 ? empty('Les 100 premiers résultats sont affichés. Préciser la recherche.') : '' : empty(DATA.documents.length ? 'Aucun document correspondant.' : 'Aucun document renseigné pour l’instant.'))) +
+    (DATA.skeleton_hidden ? `<p class="reading-note">${DATA.skeleton_hidden} page(s) du squelette de départ, encore telles que livrées, ne sont pas listées.</p>` : '') +
+    `<details class="panel section"><summary>Sources de la projection et empreintes SHA-256</summary><div class="list">${DATA.provenance.map(p => `<div class="docrow">${proof(p.path)}<small class="pathtext">${esc(p.sha256)}</small></div>`).join('')}</div></details>`;
+}
+function showDialog(title, body) {
+  const dialog = document.querySelector('dialog');
+  dialogTrigger = document.activeElement;
+  dialog.innerHTML = `<div class="dialoghead"><h2 id="dialog-title">${esc(title)}</h2><button class="close" aria-label="Fermer">×</button></div><div class="dialogbody">${body}</div>`;
+  dialog.querySelector('.close').onclick = () => dialog.close();
+  dialog.showModal();
+}
+function systemDetail(id) {
+  const s = DATA.systems.find(n => n.id === id);
+  if (!s) return;
+  const corpus = s.repository_url && s.ref && s.corpus_path ? `${s.repository_url.replace(/\/$/, '')}/tree/${encodeURIComponent(s.ref)}/${s.corpus_path.split('/').map(encodeURIComponent).join('/')}` : null;
+  showDialog(s.name, `<p>${esc(s.description)}</p><p>${date(s.observed_on)}</p><div class="tabs">${s.repository_url ? link(s.repository_url,'Dépôt voisin','btn') : ''}${corpus ? link(corpus,'Corpus déclaré','btn') : ''}${s.portal_url ? link(s.portal_url,'Portail déclaré','btn') : ''}</div>${s.interfaces.map(e => `<div class="flow"><strong>${e.direction === 'inbound' ? 'Vers' : 'Depuis'} ${esc(DATA.identity.name)} · ${esc(e.protocol || 'Protocole inconnu')}</strong><p>${esc(e.channel || 'Canal inconnu')}</p><small>${esc(e.id)} · Confiance : ${esc(e.confidence)} · Source : ${esc(e.source)}</small>${proof(e.registry)}${e.evidence.map(p => `<small>${link(p.url,esc(p.path))}</small>`).join('')}</div>`).join('') || empty('Voisin connu, mais aucune interface ni direction documentée.')}${proof(s.evidence)}`);
+}
+function featureDetail(id) {
+  const f = DATA.features.find(n => n.id === id);
+  if (!f) return;
+  showDialog(f.title, `<p>${esc(f.domain)} · ${date(f.date)}</p>${DATA.documents.filter(d => d.path.startsWith(`doc/project/features/${id}/`)).map(d => `<div class="flow">${link(d.url,esc(d.title))}${proof(d.path)}</div>`).join('')}<p>Un regroupement fonctionnel ne constitue pas une nouvelle validation métier.</p>${reportLink(f.title)}`);
+}
+function render() {
+  document.querySelector('#content').innerHTML = ({home,service:servicePage,ecosystem,operations,architecture,features,releases,docs:documents,identity:identityHome}[page] || home)();
+  document.querySelectorAll('.nav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === page);
+    if (b.dataset.page === page) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  document.querySelector('#crumb-page').textContent = names[page];
+  document.title = DATA.identity.name + ' · ' + names[page];
+}
+function navigate(p) {
+  page = Object.hasOwn(names, p) ? p : 'home';
+  history.replaceState(null,'','#' + page);
+  render();
+  window.scrollTo(0,0);
+  document.querySelector('#page-title')?.focus({preventScroll:true});
+}
+root.innerHTML = `<a class="skip" href="#content">Aller au contenu</a>
+  <header class="site-header"><div class="topbar"><button class="brand" data-page="home" aria-label="${esc(DATA.identity.name)} · Accueil"><span class="mark">${esc(DATA.identity.name.slice(0,1))}</span><span>${esc(DATA.identity.name)}<small>Référentiel applicatif</small></span></button><div class="header-context"><span id="crumb-page"></span></div><label class="searchbox"><span class="sr-only">Rechercher dans les titres et chemins</span><input id="search" type="search" placeholder="Rechercher dans la documentation…"><span class="key">/</span></label></div><nav class="nav" aria-label="Navigation principale">${Object.entries(names).filter(([id])=>id!=='identity').map(([id,n])=>`<button data-page="${id}">${esc(n)}</button>`).join('')}</nav></header>
+  <main><div id="content" tabindex="-1"></div><footer><div class="footer-line"><span>${esc(DATA.identity.name)} · Référentiel de l’application</span><span>Portail généré le ${date(DATA.generated_at)}</span></div><p>Les dates d’observation restent celles des sources. Ce portail ne montre jamais le contenu d’un document ni une page restreinte.</p><p>${reportLink('Portail', '')}</p>${DATA.warnings.length?`<details class="source-details"><summary>${APP || DATA.application_card?'Sources de la projection':'Connaissance incomplète'} · ${DATA.warnings.length} point(s)</summary><ul>${DATA.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:''}<div class="core-links">${APP?'<a href="portal-data.json">Données du portail (JSON)</a>':''}${APP?link(docUrl('doc/application-state.json'),'État applicatif structuré'):''}${DATA.application_card?link(docUrl('doc/application.json'),'Fiche structurée'):''}</div></footer></main><dialog aria-labelledby="dialog-title"></dialog>`;
+root.addEventListener('click', e => {
+  const t = e.target.closest('[data-page],[data-domain],[data-env],[data-system],[data-feature],[data-release],[data-release-filter]');
+  if (!t) return;
+  if (t.dataset.page) navigate(t.dataset.page);
+  else if (t.dataset.domain) { domain = t.dataset.domain; navigate('features'); }
+  else if (t.dataset.env) { environment = t.dataset.env; if(page!=='operations') navigate('operations'); else {render(); document.querySelectorAll('[data-env]').forEach(b=>{if(b.dataset.env===environment)b.focus();});} }
+  else if (t.dataset.system) systemDetail(t.dataset.system);
+  else if (t.dataset.feature) featureDetail(t.dataset.feature);
+  else if (t.dataset.release) releaseDetail(t.dataset.release);
+  else if (t.dataset.releaseFilter) {releaseFilter=t.dataset.releaseFilter;render();document.querySelector(`[data-release-filter="${releaseFilter}"]`)?.focus();}
+});
+root.addEventListener('keydown', e => {
+  const t = e.target.closest('.node[data-system]');
+  if (t && ['Enter',' '].includes(e.key)) { e.preventDefault(); systemDetail(t.dataset.system); }
+});
+document.querySelector('dialog').addEventListener('close', () => dialogTrigger?.focus());
+document.querySelector('#search').addEventListener('input', e => { query = e.target.value; page = 'docs'; history.replaceState(null,'','#docs'); render(); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName) && !document.querySelector('dialog').open) { e.preventDefault(); document.querySelector('#search').focus(); }
+});
+window.addEventListener('hashchange', () => navigate(location.hash.slice(1)));
+page = Object.hasOwn(names, location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+render();
+</script></body></html>
