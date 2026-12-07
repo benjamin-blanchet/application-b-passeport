@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T15:27:43.219Z",
+  "generated_at": "2026-12-07T15:59:32.703Z",
   "identity": {
     "name": "Application B",
     "description": "Application B (application fictive) est un portail de suivi des commandes fournisseurs : état des commandes, dates de livraison promises, réceptions et retards.",
